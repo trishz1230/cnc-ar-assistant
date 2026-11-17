@@ -1,0 +1,348 @@
+[
+  {
+    "machine": "B",
+    "ground_truth": {
+      "chatter": true,
+      "tool_wear": false
+    },
+    "handoff": {
+      "machine": "Mill B (heavy, stiff VMC in a loud shop)",
+      "machine_profile": {
+        "max_rpm": 8000,
+        "rated_power_w": 15000,
+        "notes": "Sensor mounted further from the spindle; noisy room."
+      },
+      "tool": "1/2in 4-flute carbide end mill",
+      "material": "1018 Steel",
+      "operation": "Slotting",
+      "settings": {
+        "rpm": 1718,
+        "feed_per_tooth_mm": 0.037,
+        "axial_depth_mm": 0.95
+      },
+      "normalized": {
+        "surface_speed_pct_of_chart_max": 44.97,
+        "chip_load_pct_of_chart_min": 149.82,
+        "rpm_pct_of_machine_max": 21.47,
+        "vibration_x_air_cut": 10.75,
+        "audio_db_above_air_cut": 2.5,
+        "nonharmonic_peak_ratio": 0.59,
+        "specific_energy_x_material_ref": 0.92,
+        "axial_depth_x_stability_limit": 1.05
+      },
+      "photo_observation_simulated": "evenly spaced wavy marks on the slot floor",
+      "symptoms": [
+        {
+          "name": "Chatter",
+          "confidence": 0.99,
+          "evidence": [
+            "vibration peak at 650 Hz is NOT a multiple of spindle speed (tooth passing = 115 Hz) and was not in the air cut",
+            "that peak is 0.59x the tooth-passing peak",
+            "sound is 2.5 dB above this machine's air cut"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "current_rpm": 1718,
+      "current_depth_mm": 0.95,
+      "depth_limit_here_mm": 0.91,
+      "nearest_stable_lobe_rpm": 1860,
+      "depth_limit_at_that_rpm_mm": 1.42
+    },
+    "knowledge_graph": [
+      {
+        "failure_mode": "Chatter",
+        "causes": [
+          {
+            "cause": "Axial Depth Of Cut",
+            "type": "CuttingProperty",
+            "hops": 1,
+            "status": "supported",
+            "why": "axial_depth_x_stability_limit = 1.05 (meets rule > 1.0: depth is above this machine+tool's stability limit (from tap test))",
+            "ask": null
+          },
+          {
+            "cause": "Spindle Speed",
+            "type": "CuttingProperty",
+            "hops": 1,
+            "status": "supported",
+            "why": "axial_depth_x_stability_limit = 1.05 (meets rule > 1.0: current RPM sits in an unstable zone of the stability lobes for this depth)",
+            "ask": null
+          },
+          {
+            "cause": "Tool Stickout",
+            "type": "ToolStickout",
+            "hops": 1,
+            "status": "unknown",
+            "why": "tool sticks out more than 3x its diameter (not measured)",
+            "ask": "How far does the tool stick out of the holder?"
+          },
+          {
+            "cause": "Workholding Rigidity",
+            "type": "MachineProperty",
+            "hops": 1,
+            "status": "unknown",
+            "why": "part or fixture is not held rigidly (not measured)",
+            "ask": "Is the part clamped tightly, with nothing hanging out unsupported?"
+          },
+          {
+            "cause": "Worn Tool",
+            "type": "ToolState",
+            "hops": 1,
+            "status": "ruled_out",
+            "why": "specific_energy_x_material_ref = 0.92 (does not meet rule > 1.4: cutting takes 40%+ more energy per volume than this material should)",
+            "ask": null
+          }
+        ],
+        "ranked_fixes": [
+          {
+            "fix": "Reduce Axial Depth Of Cut",
+            "via_cause": "Axial Depth Of Cut",
+            "cause_status": "supported",
+            "has_resolves": true
+          },
+          {
+            "fix": "Move Spindle Speed To Stable Lobe",
+            "via_cause": "Spindle Speed",
+            "cause_status": "supported",
+            "has_resolves": true
+          },
+          {
+            "fix": "Shorten Tool Stickout",
+            "via_cause": "Tool Stickout",
+            "cause_status": "unknown",
+            "has_resolves": true
+          },
+          {
+            "fix": "Tighten Workholding",
+            "via_cause": "Workholding Rigidity",
+            "cause_status": "unknown",
+            "has_resolves": false
+          }
+        ],
+        "questions_for_machinist": [
+          "How far does the tool stick out of the holder?",
+          "Is the part clamped tightly, with nothing hanging out unsupported?"
+        ]
+      }
+    ],
+    "llm_provider": "parley",
+    "llm_answer": "## What's Happening\n\n**Chatter (99% confidence)** \u2014 The slot floor shows evenly spaced wavy marks, and there's a vibration peak at 650 Hz that isn't related to the spindle or tooth passing frequency. The axial depth (0.95 mm) is sitting just above this machine's stability limit (0.91 mm) at your current RPM, and your RPM is in an unstable zone of the stability lobes.\n\nTool wear is **ruled out** \u2014 energy consumption is normal.\n\n---\n\n## Options\n\n**1. Reduce Axial Depth of Cut**\nDrop axial depth below **0.91 mm** to get back under the stability limit at your current RPM. Directly addresses the confirmed cause.\n\n**2. Move to the Nearest Stable Lobe (1860 RPM)**\nAt 1860 RPM, the stability limit jumps to **1.42 mm** \u2014 well above your current depth. This would let you cut faster and deeper without chatter.\n\n**3. Check & Shorten Tool Stickout**\nExcessive stickout (>3\u00d7 tool diameter, i.e., >38 mm for a 1/2 in tool) reduces rigidity and amplifies chatter. *Stickout hasn't been measured \u2014 worth confirming before or alongside other fixes.*\n\n**4. Verify Workholding**\nConfirm the part is clamped tightly with no unsupported overhang. *Not yet confirmed as a factor.*\n\n---\n\n**Quick questions that would help narrow this down:**\n- How far is the tool sticking out of the holder?\n- Is the part fully supported and clamped securely?"
+  },
+  {
+    "machine": "C",
+    "ground_truth": {
+      "chatter": true,
+      "tool_wear": false
+    },
+    "handoff": {
+      "machine": "Mill C (old, flexible, worn spindle bearing)",
+      "machine_profile": {
+        "max_rpm": 6000,
+        "rated_power_w": 3000,
+        "notes": "Already faulty: bearing tones are present even in an air cut."
+      },
+      "tool": "1/2in 3-flute carbide end mill",
+      "material": "6061 Aluminum",
+      "operation": "Slotting",
+      "settings": {
+        "rpm": 6000,
+        "feed_per_tooth_mm": 0.114,
+        "axial_depth_mm": 0.51
+      },
+      "normalized": {
+        "surface_speed_pct_of_chart_max": 65.45,
+        "chip_load_pct_of_chart_min": 284.29,
+        "rpm_pct_of_machine_max": 100.0,
+        "vibration_x_air_cut": 97.84,
+        "audio_db_above_air_cut": 34.98,
+        "nonharmonic_peak_ratio": 1.78,
+        "specific_energy_x_material_ref": 0.95,
+        "axial_depth_x_stability_limit": 1.28
+      },
+      "photo_observation_simulated": "surface looks normal",
+      "symptoms": [
+        {
+          "name": "Chatter",
+          "confidence": 1.0,
+          "evidence": [
+            "vibration peak at 796 Hz is NOT a multiple of spindle speed (tooth passing = 300 Hz) and was not in the air cut",
+            "that peak is 1.78x the tooth-passing peak",
+            "sound is 35.0 dB above this machine's air cut"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "current_rpm": 6000,
+      "current_depth_mm": 0.51,
+      "depth_limit_here_mm": 0.39,
+      "nearest_stable_lobe_rpm": 5074,
+      "depth_limit_at_that_rpm_mm": 1.27
+    },
+    "knowledge_graph": [
+      {
+        "failure_mode": "Chatter",
+        "causes": [
+          {
+            "cause": "Axial Depth Of Cut",
+            "type": "CuttingProperty",
+            "hops": 1,
+            "status": "supported",
+            "why": "axial_depth_x_stability_limit = 1.28 (meets rule > 1.0: depth is above this machine+tool's stability limit (from tap test))",
+            "ask": null
+          },
+          {
+            "cause": "Spindle Speed",
+            "type": "CuttingProperty",
+            "hops": 1,
+            "status": "supported",
+            "why": "axial_depth_x_stability_limit = 1.28 (meets rule > 1.0: current RPM sits in an unstable zone of the stability lobes for this depth)",
+            "ask": null
+          },
+          {
+            "cause": "Tool Stickout",
+            "type": "ToolStickout",
+            "hops": 1,
+            "status": "unknown",
+            "why": "tool sticks out more than 3x its diameter (not measured)",
+            "ask": "How far does the tool stick out of the holder?"
+          },
+          {
+            "cause": "Workholding Rigidity",
+            "type": "MachineProperty",
+            "hops": 1,
+            "status": "unknown",
+            "why": "part or fixture is not held rigidly (not measured)",
+            "ask": "Is the part clamped tightly, with nothing hanging out unsupported?"
+          },
+          {
+            "cause": "Worn Tool",
+            "type": "ToolState",
+            "hops": 1,
+            "status": "ruled_out",
+            "why": "specific_energy_x_material_ref = 0.95 (does not meet rule > 1.4: cutting takes 40%+ more energy per volume than this material should)",
+            "ask": null
+          }
+        ],
+        "ranked_fixes": [
+          {
+            "fix": "Reduce Axial Depth Of Cut",
+            "via_cause": "Axial Depth Of Cut",
+            "cause_status": "supported",
+            "has_resolves": true
+          },
+          {
+            "fix": "Move Spindle Speed To Stable Lobe",
+            "via_cause": "Spindle Speed",
+            "cause_status": "supported",
+            "has_resolves": true
+          },
+          {
+            "fix": "Shorten Tool Stickout",
+            "via_cause": "Tool Stickout",
+            "cause_status": "unknown",
+            "has_resolves": true
+          },
+          {
+            "fix": "Tighten Workholding",
+            "via_cause": "Workholding Rigidity",
+            "cause_status": "unknown",
+            "has_resolves": false
+          }
+        ],
+        "questions_for_machinist": [
+          "How far does the tool stick out of the holder?",
+          "Is the part clamped tightly, with nothing hanging out unsupported?"
+        ]
+      }
+    ],
+    "llm_provider": "parley",
+    "llm_answer": "## Diagnosis: Chatter\n\nThe data clearly shows chatter \u2014 a non-harmonic vibration peak at 796 Hz (not a multiple of your 300 Hz tooth-passing frequency), running **1.78\u00d7** that tooth-passing peak, with sound **35 dB above** this machine's air cut baseline.\n\n**Root cause:** You're running above the stability limit for this depth/speed combination. The tap test shows your current depth (0.51 mm) exceeds the stability limit at 6000 RPM by **28%** (limit is 0.39 mm).\n\n---\n\n### Two things I don't know yet \u2014 worth a quick check:\n- **Tool stickout** \u2014 is it more than 3\u00d7 the tool diameter (~38 mm for a 1/2\" tool)?\n- **Workholding** \u2014 is the part clamped tightly with nothing hanging unsupported?\n\n---\n\n## Options\n\n**1. Reduce Axial Depth of Cut**\nDrop to \u2264 0.39 mm at your current 6000 RPM. Directly brings you back inside the stability limit. Stays at max spindle speed.\n\n**2. Move to the Nearest Stable Lobe (5074 RPM)**\nAt 5074 RPM, the stability limit jumps to 1.27 mm \u2014 more than **3\u00d7** your current depth. This would give you significantly more depth capacity if you need it.\n\n**3. Shorten Tool Stickout**\nIf the tool is sticking out more than ~38 mm, reducing it increases system rigidity and raises the stability limit. Quick fix if stickout is the contributing factor.\n\n**4. Check & Tighten Workholding**\nIf anything is loose or unsupported, tightening it up reduces the compliance that feeds chatter. Low effort, worth ruling out before changing parameters.\n\n---\n\n> \u26a0\ufe0f Note: This machine already has worn spindle bearings, which lowers its stability ceiling compared to a healthy machine. Options 1 or 2 address the confirmed causes directly."
+  },
+  {
+    "machine": "A",
+    "ground_truth": {
+      "chatter": false,
+      "tool_wear": true
+    },
+    "handoff": {
+      "machine": "Mill A (benchtop, the 'current' machine)",
+      "machine_profile": {
+        "max_rpm": 10000,
+        "rated_power_w": 1500,
+        "notes": "Thresholds are tuned on this machine."
+      },
+      "tool": "1/2in 3-flute carbide end mill",
+      "material": "6061 Aluminum",
+      "operation": "Slotting",
+      "settings": {
+        "rpm": 5185,
+        "feed_per_tooth_mm": 0.026,
+        "axial_depth_mm": 0.28
+      },
+      "normalized": {
+        "surface_speed_pct_of_chart_max": 56.56,
+        "chip_load_pct_of_chart_min": 64.14,
+        "rpm_pct_of_machine_max": 51.85,
+        "vibration_x_air_cut": 60.06,
+        "audio_db_above_air_cut": 23.76,
+        "nonharmonic_peak_ratio": 0.01,
+        "specific_energy_x_material_ref": 1.89,
+        "axial_depth_x_stability_limit": 0.49
+      },
+      "photo_observation_simulated": "surface looks normal",
+      "symptoms": [
+        {
+          "name": "Excessive Tool Wear",
+          "confidence": 0.76,
+          "evidence": [
+            "cutting energy is 1.89x the material reference (sharp tool is about 1.0x)"
+          ]
+        }
+      ]
+    },
+    "stability": {
+      "current_rpm": 5185,
+      "current_depth_mm": 0.28,
+      "depth_limit_here_mm": 0.57,
+      "nearest_stable_lobe_rpm": 4584,
+      "depth_limit_at_that_rpm_mm": 1.39
+    },
+    "knowledge_graph": [
+      {
+        "failure_mode": "Excessive Tool Wear",
+        "causes": [
+          {
+            "cause": "Cutting Speed",
+            "type": "CuttingProperty",
+            "hops": 1,
+            "status": "ruled_out",
+            "why": "surface_speed_pct_of_chart_max = 56.56 (does not meet rule > 110: surface speed is above the tool-maker chart)",
+            "ask": null
+          },
+          {
+            "cause": "Chip Load",
+            "type": "CuttingProperty",
+            "hops": 1,
+            "status": "ruled_out",
+            "why": "chip_load_pct_of_chart_min = 64.14 (does not meet rule < 60: chip load is well below the chart, so the tool rubs instead of cutting)",
+            "ask": null
+          }
+        ],
+        "ranked_fixes": [
+          {
+            "fix": "Replace Tool",
+            "via_cause": null,
+            "cause_status": "direct",
+            "has_resolves": true
+          }
+        ],
+        "questions_for_machinist": []
+      }
+    ],
+    "llm_provider": "parley",
+    "llm_answer": "## Situation Summary\n\n**Symptom detected:** Excessive Tool Wear (confidence: 76%)\n- Cutting energy is **1.89\u00d7 the material reference** \u2014 a sharp tool runs near 1.0\u00d7, so this is a strong indicator the tool is worn.\n- Audio is **+23.8 dB above air cut** \u2014 a notable increase, consistent with the change in sound you're hearing.\n\n**Potential causes ruled out by data:**\n- Surface speed and chip load are both within normal ranges, so the settings themselves are not the likely culprit.\n\n**Stability is not an immediate concern:** Current depth (0.28mm) is well within the stability limit (0.57mm at this RPM).\n\n---\n\n## Options\n\n**1. Replace the Tool (Recommended by knowledge graph)**\nThe data points directly to a worn tool as the root cause. Swapping in a fresh end mill addresses the elevated cutting energy and the change in sound directly \u2014 a worn edge requires more force to cut, which drives up both power draw and noise.\n\n**2. Inspect the Tool First**\nIf you want to confirm before stopping, visually check the flutes for edge wear, chipping, or built-up edge before deciding to replace.\n\n**3. Reduce Feed/Depth to Baby the Tool Home**\nIf you need to finish the current feature, temporarily reducing feed or axial depth may reduce load on the worn tool \u2014 but this does **not** fix the underlying wear.\n\n**4. Move to the Nearest Stable Lobe RPM (4584 RPM)**\nThe stability lobe analysis shows a more favorable window at 4584 RPM with a depth limit of 1.39mm. However, this addresses chatter risk \u2014 **not** tool wear \u2014 so it would only be relevant if chatter is also a concern."
+  }
+]

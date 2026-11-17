@@ -1,0 +1,10 @@
+(BIG: part longer than a benchtop mill's X travel)
+G21 G90 G17
+T1 M6
+S5000 M3
+G0 X0 Y10 Z5
+G1 X0 Y10 Z-0.3 F300
+G1 X400 Y10 Z-0.3 F900
+G0 X400 Y10 Z5
+M5
+M30

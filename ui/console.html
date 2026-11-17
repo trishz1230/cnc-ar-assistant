@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Machine stand-in · Machinist Assistant</title>
+<style>
+:root{--bg:#0b0c0f;--card:#16181d;--line:rgba(255,255,255,.08);--t1:#f5f5f7;--t2:rgba(235,235,245,.6);--t3:rgba(235,235,245,.36);--blue:#0a84ff;--green:#30d158;--amber:#ffb340;--red:#ff453a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t1);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:28px 22px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#ffb340,#ff6b3a);display:grid;place-items:center}
+h1{font-size:24px;margin:0;font-weight:700}.lead{color:var(--t2);margin:0 0 22px;max-width:680px}
+.grid{display:grid;grid-template-columns:1fr 1.3fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--t3);margin-bottom:12px}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat div{background:rgba(255,255,255,.04);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:22px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}.stat span{font-size:12.5px;color:var(--t2)}
+.state{display:inline-flex;align-items:center;gap:8px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.06);margin-bottom:14px}
+.dot{width:9px;height:9px;border-radius:5px;background:var(--t3)}
+.ctl{margin:4px 0 18px}.ctl label{display:flex;justify-content:space-between;font-weight:600;margin-bottom:8px}.ctl label span{color:var(--t2);font-variant-numeric:tabular-nums;font-weight:500}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.1);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:13px;background:#fff;border:0}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;color:var(--t1);background:rgba(255,255,255,.08);border:0;border-radius:14px;height:46px;padding:0 18px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.13)}button.warn{background:rgba(255,69,58,.16);color:#ff8a82}button.ok{background:rgba(48,209,88,.16);color:var(--green)}
+.seg{display:inline-flex;background:rgba(255,255,255,.06);border-radius:12px;padding:3px}.seg button{height:36px;border-radius:10px;background:none;padding:0 14px}.seg button.on{background:rgba(255,255,255,.14)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.sw{position:relative;width:52px;height:32px;border-radius:16px;background:rgba(255,255,255,.12);cursor:pointer;transition:background .2s}.sw.on{background:var(--green)}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:13px;background:#fff;transition:transform .2s}.sw.on:after{transform:translateX(20px)}
+.note{font-size:13px;color:var(--t3);margin-top:16px}
+#meter{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}#meter i{display:block;height:100%;width:0;background:var(--green);transition:width .3s,background .3s}
+</style></head><body><div class="wrap">
+<header><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></div><h1>Machine stand-in</h1></header>
+<p class="lead">Plays the part of the mill until the real hardware is connected. Open the assistant on the iPad, then use these controls the way a machinist would use the machine's knobs. The assistant isn't told about these changes — it has to notice them in the machine data.</p>
+<div class="grid">
+ <div class="card"><div class="eyebrow">Live machine</div><div class="state"><span class="dot" id="dot"></span><span id="state">Idle</span></div>
+  <div class="stat"><div><span>Line</span><b id="line">–</b></div><div><span>Tool</span><b id="tool">–</b></div><div><span>Spindle</span><b id="rpm">–</b></div><div><span>Feed</span><b id="feed">–</b></div></div>
+  <div style="margin-top:16px"><span style="font-size:12.5px;color:var(--t2)">Vibration (what the assistant sees)</span><div id="meter"><i></i></div></div>
+  <div class="note" id="job">No job running. Start one from Setup on the iPad.</div></div>
+ <div class="card"><div class="eyebrow">Machinist controls</div>
+  <div class="ctl"><label>Spindle override <span id="so_v">100%</span></label><input type="range" id="so" min="50" max="150" step="5" value="100" oninput="so_v.textContent=this.value+'%'" onchange="mc('spindle_override',this.value/100)"></div>
+  <div class="ctl"><label>Feed override <span id="fo_v">100%</span></label><input type="range" id="fo" min="30" max="150" step="5" value="100" oninput="fo_v.textContent=this.value+'%'" onchange="mc('feed_override',this.value/100)"></div>
+  <div class="ctl"><label>Raise Z (less depth) <span id="zl_v">0.00 mm</span></label><input type="range" id="zl" min="0" max="2" step="0.25" value="0" oninput="zl_v.textContent=(+this.value).toFixed(2)+' mm'" onchange="mc('z_lift',this.value)"></div>
+  <div class="btns"><button class="warn" onclick="mc('feed_hold')">Feed hold</button><button class="ok" onclick="mc('resume')">Resume</button><button onclick="mc('fresh_tool')">Swap in sharp tool</button></div>
+  <div class="row" style="margin-top:18px"><span>Simulation speed</span><div class="seg" id="seg"><button data-x="1">1×</button><button data-x="4">4×</button><button data-x="20">20×</button></div></div>
+  <div class="row"><span>Worn tool on next job</span><div class="sw" id="wear" onclick="setWear()"></div></div>
+ </div>
+</div>
+<p class="note">Demo machine (simulator): machine, sensor and tap-test data are synthetic. The knowledge graph is read-only.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function mc(cmd,v){fetch('machine?cmd='+cmd+(v!==undefined?'&value='+v:''))}
+function reset(){[['so',100],['fo',100],['zl',0]].forEach(([id,v])=>{$(id).value=v;$(id).oninput()})}
+function seg(x){document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',+b.dataset.x==x))}
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{fetch('speed?x='+b.dataset.x);seg(+b.dataset.x)});
+let worn=false;function setWear(){worn=!worn;$('wear').classList.toggle('on',worn);fetch('simcfg?wear='+(worn?1.7:1))}
+fetch('simcfg').then(r=>r.json()).then(c=>{worn=c.wear>1;$('wear').classList.toggle('on',worn);seg(c.speed)});
+function st(t,col){$('state').textContent=t;$('dot').style.background=col}
+let ws;function connect(){ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+location.pathname.replace(/console\/?$/,'')+'ws');ws.onclose=()=>setTimeout(connect,1500);
+ ws.onmessage=m=>{const e=JSON.parse(m.data);
+ if(e.kind=='program'){reset();$('job').textContent='Job: '+e.name+' · '+e.lines.length+' lines';st('Waiting for cycle start','var(--amber)')}
+ else if(e.kind=='status'){$('line').textContent=e.line;$('tool').textContent=e.tool||'–';$('rpm').textContent=e.rpm;$('feed').textContent=Math.round(e.feed||0);st(e.state=='Hold'?'Feed hold':'Running',e.state=='Hold'?'var(--amber)':'var(--green)')}
+ else if(e.kind=='sensor'){const v=e.detector.probability;$('meter').firstChild.style.width=(v*100)+'%';$('meter').firstChild.style.background=v>.5?'var(--red)':v>.3?'var(--amber)':'var(--green)'}
+ else if(e.kind=='done')st('Finished','var(--t3)')}}
+connect();
+</script></body></html>

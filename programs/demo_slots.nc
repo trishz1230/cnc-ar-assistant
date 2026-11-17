@@ -1,0 +1,23 @@
+(DEMO: three slots in 6061 aluminum, 1/2in 3-flute end mill, same program on every machine)
+G21 G90 G17
+T1 M6
+S5000 M3
+G0 X0 Y0 Z5
+(SLOT 1 - 0.3 mm deep)
+G0 X0 Y10 Z5
+G1 X0 Y10 Z-0.3 F300
+G1 X60 Y10 Z-0.3 F900
+G0 X60 Y10 Z5
+(SLOT 2 - 0.8 mm deep)
+G0 X0 Y30 Z5
+G1 X0 Y30 Z-0.8 F300
+G1 X60 Y30 Z-0.8 F900
+G0 X60 Y30 Z5
+(SLOT 3 - 1.5 mm deep)
+G0 X0 Y50 Z5
+G1 X0 Y50 Z-1.5 F300
+G1 X60 Y50 Z-1.5 F900
+G0 X60 Y50 Z5
+M5
+G0 X0 Y0 Z25
+M30

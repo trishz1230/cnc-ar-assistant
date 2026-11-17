@@ -1,0 +1,144 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Machinist Assistant · engineering view</title>
+<style>
+:root{--bg:#0b0c0f;--card:#16181d;--line:rgba(255,255,255,.08);--t1:#f5f5f7;--t2:rgba(235,235,245,.6);--t3:rgba(235,235,245,.36);--blue:#0a84ff;--green:#30d158;--amber:#ffb340;--red:#ff453a}
+*{box-sizing:border-box}
+body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;margin:0;background:var(--bg);color:var(--t1);-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:5;padding:14px 22px;background:rgba(11,12,15,.8);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;font-weight:700;margin:0 12px 0 0}.tag{font-size:12.5px;color:var(--t3)}
+select,button,input{font:inherit;background:rgba(255,255,255,.07);color:var(--t1);border:1px solid var(--line);border-radius:10px;padding:8px 12px;outline:none}
+input:focus,select:focus{border-color:rgba(10,132,255,.7)}
+button{cursor:pointer;font-weight:600;border:0}select{-webkit-appearance:none;appearance:none;padding-right:28px;background:rgba(255,255,255,.07) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%278%27%3E%3Cpath d=%27M1 1l5 5 5-5%27 stroke=%27%23999%27 fill=%27none%27 stroke-width=%271.6%27/%3E%3C/svg%3E") no-repeat right 10px center}
+option{background:#16181d;color:#f5f5f7}
+input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px;padding:0}
+button:hover{background:rgba(255,255,255,.13)}
+header button:first-of-type{background:var(--blue)}
+main{display:grid;grid-template-columns:360px 1fr;gap:16px;padding:18px 22px;max-width:1500px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:16px}
+.card h2{font-size:12px;margin:0 0 12px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.kv{display:grid;grid-template-columns:120px 1fr;font-size:13.5px;gap:6px 4px}
+.kv div:nth-child(odd){color:var(--t2)}.kv div:nth-child(even){font-variant-numeric:tabular-nums}
+#feed .ev{border-left:3px solid rgba(255,255,255,.15);padding:10px 14px;margin:10px 0;background:rgba(255,255,255,.035);border-radius:12px;font-size:13.5px}
+.ev.alert{border-color:var(--red)}.ev.answer{border-color:var(--blue)}.ev.pre{border-color:var(--amber)}.ev.ok{border-color:var(--green)}
+.ev pre,.ev .md{white-space:pre-wrap;font-size:13px;margin:6px 0 0}
+details{margin-top:8px}summary{cursor:pointer;color:var(--blue);font-size:13px;font-weight:500}
+code,pre.q{background:#08090b;border-radius:10px;padding:8px 10px;display:block;font:11.5px/1.5 ui-monospace,"SF Mono",Menlo,monospace;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;font-size:12.5px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}th{color:var(--t2);font-weight:600}
+.st-Unstable{color:var(--red)}.st-Stable{color:var(--green)}.st-Unknown{color:var(--amber)}
+canvas{width:100%;height:160px;background:#08090b;border-radius:12px}
+#path{height:280px;width:100%}#listing{height:220px;overflow:auto;font:12.5px/1.6 ui-monospace,"SF Mono",Menlo,monospace;background:#08090b;border-radius:12px;padding:6px 0;margin-top:10px}
+#listing div{padding:0 10px;white-space:pre;color:var(--t3)}#listing div.done{color:var(--t2)}#listing div.cur{background:rgba(10,132,255,.22);color:#fff;border-left:3px solid var(--blue)}
+#listing span.n{display:inline-block;width:38px;color:rgba(235,235,245,.25)}.ev.wear{border-color:var(--amber)}
+#banner{display:none;background:var(--red);color:#fff;padding:12px 22px;font-weight:600}
+.small{font-size:12.5px;color:var(--t2)}
+</style></head><body>
+<header><h1>Machinist Assistant <span style="color:var(--t3);font-weight:500">· engineering view</span></h1>
+<span id="mode" class="tag"></span>
+<span id="controls"></span>
+<span class="tag">Demo machine: sensor data is synthetic · graph queries shown in the feed · <a href="ar" style="color:var(--blue)">iPad app</a> · <a href="console" style="color:var(--blue)">machine stand-in</a></span></header>
+<div id="banner"></div>
+<main>
+<section>
+ <div class="card"><h2>Machine (ioSender status)</h2><div class="kv" id="status"></div></div>
+ <div class="card"><h2>Live chatter detector</h2><canvas id="chart" width="600" height="300"></canvas>
+  <div class="small">red = detector probability of chatter, grey dots = ground truth (sim only), dashed = 0.5 threshold</div></div>
+ <div class="card"><h2>Ask the assistant</h2>
+  <input id="q" style="width:calc(100% - 24px)" placeholder="e.g. How do I fix chatter?">
+  <div style="margin-top:6px"><button onclick="ask()">Ask</button> <span class="small" id="askhint"></span></div></div>
+ <div class="card"><h2>Setup</h2><div id="setup" class="small"></div></div>
+</section>
+<section><div class="card"><h2>Program and toolpath <span class="small" id="pinfo"></span></h2>
+ <canvas id="path" width="900" height="380"></canvas>
+ <div class="small">grey = not yet cut, blue = already run, white = current move, dashed = rapid, red dot = tool (size = tool diameter), box = machine travel</div>
+ <div id="listing"></div></div>
+<div class="card"><h2>Notifications and answers</h2><div id="feed"></div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let pts=[],prog=null,cur={line:0,pos:[0,0,0],tool:null},TOOLD={};
+function drawPath(){const c=$('path'),g=c.getContext('2d');if(c.clientWidth&&c.width!=c.clientWidth){c.width=c.clientWidth;c.height=c.clientHeight}g.clearRect(0,0,c.width,c.height);if(!prog)return;
+ const S=prog.segments,tr=prog.travel_mm;let xs=[0,tr[0]],ys=[0,tr[1]];S.forEach(s=>{xs.push(s[0],s[2]);ys.push(s[1],s[3])});
+ const x0=Math.min(...xs)-10,x1=Math.max(...xs)+10,y0=Math.min(...ys)-10,y1=Math.max(...ys)+10,k=Math.min((c.width-20)/(x1-x0),(c.height-20)/(y1-y0));
+ const X=x=>10+(x-x0)*k,Y=y=>c.height-10-(y-y0)*k;
+ g.strokeStyle='#2a3542';g.setLineDash([2,4]);g.strokeRect(X(0),Y(tr[1]),tr[0]*k,tr[1]*k);g.setLineDash([]);
+ g.fillStyle='#5a6774';g.font='12px sans-serif';g.fillText('machine travel '+tr[0]+' x '+tr[1]+' mm',X(0)+4,Y(tr[1])+14);
+ const pr=s=>s[5]==cur.line?2:s[5]<cur.line?1:0;[...S].sort((a,b)=>pr(a)-pr(b)).forEach(s=>{const done=s[5]<cur.line,now=s[5]==cur.line;g.strokeStyle=now?'#fff':done?'#3e9bff':(s[6]?'#3a4756':'#6b7785');
+  g.lineWidth=now?3:(s[6]?1:2);g.setLineDash(s[6]?[4,4]:[]);g.beginPath();g.moveTo(X(s[0]),Y(s[1]));g.lineTo(X(s[2]),Y(s[3]));g.stroke()});
+ g.setLineDash([]);const r=Math.max(3,(TOOLD[cur.tool]||6)/2*k);g.fillStyle='#ff5c5c88';g.strokeStyle='#ff5c5c';g.beginPath();
+ g.arc(X(cur.pos[0]),Y(cur.pos[1]),r,0,7);g.fill();g.stroke();
+ g.fillStyle='#e6e6e6';g.font='14px sans-serif';g.fillText(`X${cur.pos[0]} Y${cur.pos[1]} Z${cur.pos[2]}  ${cur.tool||''}`,12,18)}
+function setLine(e){if(!prog||!e.line)return;cur.line=e.line;if(e.pos)cur.pos=e.pos;if(e.tool)cur.tool=e.tool;
+ const L=$('listing');L.querySelectorAll('.cur').forEach(d=>d.classList.remove('cur'));
+ for(let n=prog.lastDone+1;n<e.line;n++){const d=$('gl'+n);if(d)d.classList.add('done')}prog.lastDone=Math.max(prog.lastDone,e.line-1);
+ const d=$('gl'+e.line);if(d){d.classList.add('cur');L.scrollTop=d.offsetTop-L.offsetTop-L.clientHeight/3}drawPath()}
+function kv(o){return Object.entries(o).map(([k,v])=>`<div>${esc(k)}</div><div>${esc(typeof v=='object'?JSON.stringify(v):v)}</div>`).join('')}
+function add(cls,html){const d=document.createElement('div');d.className='ev '+cls;d.innerHTML=html;$('feed').prepend(d)}
+function steps(st){return st.map(s=>`<div><b>${esc(s.label)}</b> (${s.rows.length} rows${s.error?', <span style="color:#ff6b6b">ERROR: '+esc(s.error.slice(0,140))+'</span>':''})
+ <pre class="q">${esc(s.cypher)}</pre><div class="small">params</div><pre class="q">${esc(JSON.stringify(s.params,null,1))}</pre>
+ ${s.rows.length?'<div class="small">rows</div><pre class="q">'+esc(JSON.stringify(s.rows,null,1))+'</pre>':''}</div>`).join('')}
+function draw(){const c=$('chart'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);if(!pts.length)return;
+ const T=Math.max(...pts.map(p=>p.t),1),X=t=>10+t/T*(c.width-20),Y=v=>c.height-15-v*(c.height-30);
+ g.setLineDash([5,5]);g.strokeStyle='#555';g.beginPath();g.moveTo(0,Y(.5));g.lineTo(c.width,Y(.5));g.stroke();g.setLineDash([]);
+ g.strokeStyle='#ff5c5c';g.lineWidth=2;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(p.t),Y(p.p)):g.moveTo(X(p.t),Y(p.p)));g.stroke();
+ pts.forEach(p=>{g.fillStyle='#bbb';g.beginPath();g.arc(X(p.t),Y(p.truth?1:0),3,0,7);g.fill()});
+ g.fillStyle='#9aa7b4';g.font='18px sans-serif';g.fillText('t='+T.toFixed(1)+' s',c.width-110,20)}
+function handle(e){
+ if(e.kind=='reset'){pts=[];$('feed').innerHTML='';$('status').innerHTML='';$('setup').innerHTML=e.machine?'loading machine '+esc(e.machine)+'...':'';$('banner').style.display='none';prog=null;$('listing').innerHTML='';$('pinfo').textContent='';draw();drawPath();return}
+ if(e.kind=='program'){prog={...e,lastDone:0};cur={line:0,pos:[0,0,0],tool:null};$('pinfo').textContent=e.name+' ('+e.lines.length+' lines)';
+  $('listing').innerHTML=e.lines.map((l,i)=>`<div id="gl${i+1}"><span class="n">${i+1}</span>${esc(l)}</div>`).join('');drawPath()}
+ if(e.line&&(e.kind=='status'||e.kind=='sensor'))setLine(e);
+ if(e.kind=='setup'){const p=e.profile;e.tool_list.forEach(t=>TOOLD[t.Tool]=t.Diameter*25.4);$('setup').innerHTML=`<b>${esc(p.name)}</b><br>max ${p.max_rpm} rpm, spindle ${p.spindle_rated_power_w} W, travel ${p.travel_mm.join(' x ')} mm<br>
+  tools: ${e.tool_list.map(t=>esc(t.Tool+' '+t.Description+(t['Tap Tested']?'':' (NO tap test)'))).join('<br>')}<br>
+  tap tests: ${e.tap_tests.map(r=>r.Tool+' fn='+r['fn (Hz)']+' Hz').join(', ')}<br>sensors: ${p.sensors.map(s=>s.id).join(', ')}`;
+  add('ok',`<b>Setup done</b> - tap-test curves, tool list and machine profile loaded for ${esc(p.name)}`)}
+ if(e.kind=='graph')add('ok',`<b>Knowledge graph:</b> ${esc(e.graph)} - ${e.size?(e.size.nodes??e.size[0])+' nodes, '+(e.size.rels??e.size[1])+' relationships':''}`);
+ if(e.kind=='preflight'){add('pre',`<b>Pre-run review</b> (G-code parser + toolpath analysis + stability lobes + LLM)
+  ${e.issues.length?'<div style="color:#f5a524">Issues: '+esc(JSON.stringify(e.issues))+'</div>':''}
+  <table><tr><th>line</th><th>tool</th><th>depth mm</th><th>rpm</th><th>status</th><th>fix</th></tr>${e.cuts.map(c=>`<tr><td>${c.line}</td><td>${c.tool}</td><td>${c.depth_mm}</td><td>${c.rpm}</td>
+  <td class="st-${c.status.split(' ')[0]}">${esc(c.status)}</td><td>${c.recommendation?esc((c.recommendation.deep_enough_lobe_rpm?'move to '+c.recommendation.deep_enough_lobe_rpm+' rpm or ':'')+'depth <= '+c.recommendation.reduce_depth_to_mm+' mm'):''}</td></tr>`).join('')}</table>
+  <div class="small">team toolpath analysis: ${e.toolpaths.map(esc).join('<br>')}</div>
+  <div class="md">${esc(e.review)}</div><details><summary>Show LLM prompt</summary><pre class="q">${esc(e.llm_prompt)}</pre></details>`)}
+ if(e.kind=='sensor'){pts.push({t:e.t,p:e.detector.probability,truth:e.truth_chatter});draw()}
+ if(e.kind=='status'||e.kind=='sensor'){$('status').innerHTML=kv({time:e.t+' s',line:e.line,block:e.block??'-',tool:e.tool,rpm:e.rpm,'feed mm/min':e.feed??'-',
+   'overrides':(e.spindle_override_pct!=null?(cur.ov=`spindle ${e.spindle_override_pct}%, feed ${e.feed_override_pct}%`):(cur.ov||'-')),depth_mm:e.depth_mm??'-',
+   'tool power vs sharp':e.load_vs_sharp??'-',
+   'p(chatter)':e.detector?e.detector.probability:'-','spindle load %':e.spindle_load_pct??'-','vib RMS':e.vib_rms??'-'})}
+ if(e.kind=='chatter_alert'){$('banner').style.display='block';$('banner').textContent=`CHATTER at line ${e.line} (${e.rpm} rpm, ${e.depth_mm} mm) - see options`;
+  add('alert',`<b>CHATTER DETECTED</b> t=${e.t}s, line ${e.line}, ${e.rpm} rpm, ${e.depth_mm} mm, p=${e.detector.probability}
+  <div class="small">chatter peak ${e.detector.chatter_hz} Hz vs tooth-passing ${e.detector.tooth_passing_hz} Hz</div>
+  <div class="md">${esc(e.message)}</div>
+  <details><summary>Show stability-lobe recommendation</summary><pre class="q">${esc(JSON.stringify(e.recommendation,null,1))}</pre></details>
+  <details><summary>Show graph queries</summary>${steps(e.kg_steps)}</details>
+  <details><summary>Show LLM prompt</summary><pre class="q">${esc(e.llm_prompt)}</pre></details>`)}
+ if(e.kind=='overload_alert'||e.kind=='wear_alert'){const ov=e.kind=='overload_alert';
+  if(ov){$('banner').style.display='block';$('banner').textContent=`SPINDLE OVERLOAD at line ${e.line}: ${e.spindle_load_pct}% of rated power`}
+  add(ov?'alert':'wear',`<b>${ov?'SPINDLE OVERLOAD':'TOOL WEAR SUSPECTED'}</b> t=${e.t}s, line ${e.line}, ${esc(e.tool)}, ${e.rpm} rpm, ${e.depth_mm} mm,
+  load ${e.spindle_load_pct}%, power ${e.load_vs_sharp}x sharp-tool estimate<div class="md">${esc(e.message)}</div>
+  <details><summary>Show graph queries</summary>${steps(e.kg_steps)}</details><details><summary>Show LLM prompt</summary><pre class="q">${esc(e.llm_prompt)}</pre></details>`)}
+ if(e.kind=='rpm_limited')add('wear',`<b>SPINDLE SPEED LIMITED</b> line ${e.line}: program asks ${e.programmed_rpm} rpm, machine max is ${e.max_rpm}; running at ${e.actual_rpm}. <span class="small">${esc(e.note)}</span>`);
+ if(e.kind=='machinist_action')add('ok',`<b>Machinist picked an option:</b> ${esc(e.action)}`);
+ if(e.kind=='chatter_cleared'){$('banner').style.display='none';add('ok',`Chatter cleared at ${e.rpm} rpm`)}
+ if(e.kind=='answer')add('answer',`<b>Q: ${esc(e.question)}</b><div class="small">keywords (${esc(e.keywords.source)}): ${esc(e.keywords.Keywords.join(', '))}</div>
+  <div class="md">${esc(e.answer)}</div><details open><summary>Show graph queries (exact Cypher + params + rows)</summary>${steps(e.kg_steps)}</details>
+  <details><summary>Show LLM prompt</summary><pre class="q">${esc(e.llm_prompt)}</pre></details>`);
+ if(e.kind=='done'){$('banner').style.display='none';add('ok','<b>Program finished</b>')}
+}
+// live mode (websocket) or replay mode (embedded runs)
+if(window.RUNS){$('mode').textContent='REPLAY of recorded runs';$('askhint').textContent='(replay: questions were asked during the recorded run)';
+ $('controls').innerHTML='<select id="run">'+Object.keys(RUNS).map(k=>`<option>${k}</option>`).join('')+'</select> <select id="sp"><option value="1">1x (real time)</option><option value="4">4x</option><option value="20">20x</option></select> <button onclick="play()">Play</button> <button onclick="play(true)">Show all</button>';
+ window.play=(all)=>{clearTimeout(window.tm);handle({kind:'reset'});const ev=RUNS[$('run').value];let i=0;
+  if(all){ev.forEach(handle);return}
+  const step=()=>{if(i>=ev.length)return;const e=ev[i++];handle(e);const n=ev[i];if(!n)return;
+   const dt=(n.kind=='sensor'||n.kind=='status')?Math.min(Math.max(n.t-e.t,0),5)*1000/+$('sp').value:300;window.tm=setTimeout(step,dt)};step()};
+ $('sp').addEventListener('change',()=>play());
+ window.ask=()=>alert('Replay mode: use the live demo to ask new questions.');$('run').addEventListener('change',()=>play());play();
+}else{$('mode').textContent='LIVE';
+ $('controls').innerHTML='<select id="m"><option>A</option><option>B</option><option>C</option></select> <select id="p"><option>demo_slots</option><option>light_slots</option><option>ball_no_taptest</option><option>too_big_for_bed</option><optgroup label="long real-use-case jobs"><option>face_plate_big_tool</option><option>pocket_high_rpm</option><option>contour_long_reach</option><option>production_slots</option><option>bracket_job_mixed</option></optgroup></select> <select id="sp"><option value="1">1x (real time)</option><option value="4">4x</option><option value="20">20x</option></select> worn tool <input id="w" type="checkbox"> <button onclick="start()">Run program</button>';
+ const ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+location.pathname.replace(/\/$/,'')+'/ws');
+ ws.onmessage=m=>handle(JSON.parse(m.data));
+ window.start=()=>{handle({kind:'reset',machine:$('m').value});fetch('start?machine='+$('m').value+'&program='+$('p').value+'&wear='+($('w').checked?1.7:1)+'&speed='+$('sp').value)};
+ window.ask=()=>{const t=$('q').value.trim();if(!t)return;$('q').value='';$('askhint').textContent='asking...';fetch('ask',{method:'POST',body:t}).then(()=>$('askhint').textContent='')};
+ $('q').addEventListener('keydown',e=>{if(e.key=='Enter')ask()});
+ $('sp').addEventListener('change',()=>fetch('speed?x='+$('sp').value));
+ ['m','p','w'].forEach(id=>$(id).addEventListener('change',start));
+}
+</script></body></html>

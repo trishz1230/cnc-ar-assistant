@@ -1,0 +1,16 @@
+machine,detector,family,target,threshold_from_A,positives,n,precision,recall,f1,false_alarm_rate
+A,Chatter: raw vibration level,raw,chatter,208.7379,110,300,0.622,0.673,0.646,0.237
+A,Chatter: raw loudness (dB),raw,chatter,100.3718,110,300,0.622,0.673,0.646,0.237
+A,"Chatter: normalized (peak off tool rhythm, not in air cut)",normalized,chatter,0.1919,110,300,1.0,0.955,0.977,0.0
+A,Tool wear: raw spindle power (W),raw,tool_wear,251.6767,61,300,0.229,0.393,0.289,0.339
+A,Tool wear: normalized (cutting energy vs material),normalized,tool_wear,1.4208,61,300,1.0,0.984,0.992,0.0
+B,Chatter: raw vibration level,raw,chatter,208.7379,101,300,0.919,0.337,0.493,0.015
+B,Chatter: raw loudness (dB),raw,chatter,100.3718,101,300,0.618,0.931,0.743,0.291
+B,"Chatter: normalized (peak off tool rhythm, not in air cut)",normalized,chatter,0.1919,101,300,0.989,0.921,0.954,0.005
+B,Tool wear: raw spindle power (W),raw,tool_wear,251.6767,65,300,0.218,1.0,0.358,0.991
+B,Tool wear: normalized (cutting energy vs material),normalized,tool_wear,1.4208,65,300,0.97,0.985,0.977,0.009
+C,Chatter: raw vibration level,raw,chatter,208.7379,136,300,0.75,0.64,0.69,0.177
+C,Chatter: raw loudness (dB),raw,chatter,100.3718,136,300,0.776,0.61,0.683,0.146
+C,"Chatter: normalized (peak off tool rhythm, not in air cut)",normalized,chatter,0.1919,136,300,1.0,0.897,0.946,0.0
+C,Tool wear: raw spindle power (W),raw,tool_wear,251.6767,71,300,0.227,0.563,0.324,0.594
+C,Tool wear: normalized (cutting energy vs material),normalized,tool_wear,1.4208,71,300,0.97,0.915,0.942,0.009

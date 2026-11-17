@@ -1,0 +1,520 @@
+[
+ {
+  "test": "Q1 keyword search for 'chatter' finds the Chatter node",
+  "mode": "team",
+  "passed": false,
+  "expected": "no error; rows include 'Chatter'",
+  "got": "CypherSyntaxError: Type mismatch: expected Path but was String (line 7, column 48 (offset: 212))\n\"   OR (clean_name CONTAINS clean_kw AND length(clean_kw) > 3)\"\n                                                ^",
+  "cypher": "UNWIND $keywords AS kw\nMATCH (e)\nWHERE e.name IS NOT NULL\nWITH e, kw, toLower(kw) AS clean_kw, toLower(toString(e.name)) AS clean_name\nWHERE clean_name = clean_kw \n   OR (clean_name CONTAINS clean_kw AND length(clean_kw) > 3)\nRETURN labels(e) AS labels, toString(e.name) AS name, e.entity_type AS entity_type, kw AS matched_keyword\nORDER BY CASE WHEN clean_name = clean_kw THEN 0 ELSE 1 END\nLIMIT 200",
+  "params": {
+   "keywords": [
+    "chatter"
+   ]
+  },
+  "rows": [],
+  "error": "CypherSyntaxError: Type mismatch: expected Path but was String (line 7, column 48 (offset: 212))\n\"   OR (clean_name CONTAINS clean_kw AND length(clean_kw) > 3)\"\n                                                ^",
+  "note": ""
+ },
+ {
+  "test": "Q2 fix template returns corrective actions for Chatter",
+  "mode": "team",
+  "passed": false,
+  "expected": ">= 1 CorrectiveAction row for FailureMode 'Chatter'",
+  "got": "0 rows, chatter fixes: []",
+  "cypher": "MATCH (fm:DomainEntity {entity_type: 'FailureMode'})\nWHERE fm.name IN $fm_list\nMATCH (p:DomainEntity)\nWHERE p.name IN $param_list\nMATCH path1 = (p)-[:CAN_CAUSE*1..2]->(fm) \nMATCH path2 = (ca:DomainEntity {entity_type: 'CorrectiveAction'})<-[:ADDRESSES|CHANGES|INCREASES|DECREASES*1..2]-(p) \n\nOPTIONAL MATCH (ca)-[r:RESOLVES]->(fm) \n\nWITH ca, p, fm, \n     (length(path1) + length(path2)) AS totalPathLength,\n     CASE WHEN r IS NOT NULL THEN 1 ELSE 0 END AS hasResolves\n\nRETURN DISTINCT \n  ca.name AS CorrectiveAction, \n  p.entity_type AS ParameterType, \n  p.name AS Parameter, \n  fm.name AS FailureMode,\n  totalPathLength,\n  hasResolves\nORDER BY hasResolves DESC, totalPathLength ASC\nLIMIT 20",
+  "params": {
+   "fm_list": [
+    "Chatter"
+   ],
+   "param_list": [
+    "Flute Length",
+    "Axial Depth Of Cut",
+    "Struggling Sound",
+    "Spindle Speed",
+    "Feeds And Speeds",
+    "Depth Of Cut",
+    "Tool Contacting Wall",
+    "Spindle Speed Variation",
+    "Corner Cutting Speed",
+    "Finishing Pass Depth",
+    "Wall Thickness"
+   ]
+  },
+  "rows": [],
+  "error": null,
+  "note": "params = graph nodes that CAN_CAUSE Chatter"
+ },
+ {
+  "test": "Q3 primary vector query runs on Aura",
+  "mode": "team",
+  "passed": false,
+  "expected": "no syntax error",
+  "got": "CypherSyntaxError: Invalid input 'VECTOR': expected 'ALTER', 'ORDER BY', 'CALL', 'CREATE', 'LOAD CSV', 'START DATABASE', 'STOP DATABASE', 'DEALLOCATE', 'DELETE', 'DENY', 'DETACH', 'DROP', 'DRYRUN', 'FILTER', 'FINISH', 'FOR', 'FOREACH', 'GRANT', 'INSERT', 'LET', 'LIMIT', 'MATCH', 'MERGE', 'NODETACH', 'OFFSET', 'OPTIONAL', 'REALLOCATE', 'REMOVE', 'RENAME', 'RETURN', 'REVOKE', 'ENABLE SERVER', 'SET', 'SHOW', 'SKIP', 'TERMINATE', 'UNWIND', 'USE', 'WHEN', 'WITH' or '{' (line 2, column 1 (offset: 1))\n\"VECTOR SEARCH INDEX $index_name FOR$embedding\"\n ^",
+  "cypher": "VECTOR SEARCH INDEX $index_name FOR$embedding\nYIELD node, score\nWHERE score >= $threshold\nMATCH (node)-[r]-(connected)\nRETURN labels(connected) AS connected_labels, \n       connected.name AS connected_name, \n       connected.id AS connected_id,\n       connected.entity_type AS connected_entity_type,\n       score\nLIMIT 5",
+  "params": {
+   "index_name": "entity_vector_index",
+   "embedding": "<1536 numbers for 'chatter'>",
+   "threshold": 0.85
+  },
+  "rows": [],
+  "error": "CypherSyntaxError: Invalid input 'VECTOR': expected 'ALTER', 'ORDER BY', 'CALL', 'CREATE', 'LOAD CSV', 'START DATABASE', 'STOP DATABASE', 'DEALLOCATE', 'DELETE', 'DENY', 'DETACH', 'DROP', 'DRYRUN', 'FILTER', 'FINISH', 'FOR', 'FOREACH', 'GRANT', 'INSERT', 'LET', 'LIMIT', 'MATCH', 'MERGE', 'NODETACH', 'OFFSET', 'OPTIONAL', 'REALLOCATE', 'REMOVE', 'RENAME', 'RETURN', 'REVOKE', 'ENABLE SERVER', 'SET', 'SHOW', 'SKIP', 'TERMINATE', 'UNWIND', 'USE', 'WHEN', 'WITH' or '{' (line 2, column 1 (offset: 1))\n\"VECTOR SEARCH INDEX $index_name FOR$embedding\"\n ^",
+  "note": ""
+ },
+ {
+  "test": "Q4 vector search for 'chatter' passes the 0.85 cutoff",
+  "mode": "team",
+  "passed": false,
+  "expected": ">= 1 row",
+  "got": "0 rows; best scores in graph: [('Chatter Vibration', 0.73), ('Chatter', 0.725), ('Tool Chatter', 0.719)]",
+  "cypher": "CALL db.index.vector.queryNodes($index_name, 50,$embedding) \nYIELD node, score\nWHERE score >= $threshold\nMATCH (node)-[r]-(connected)\nRETURN labels(connected) AS connected_labels, \n       connected.name AS connected_name, \n       connected.id AS connected_id,\n       connected.entity_type AS connected_entity_type,\n       score\nLIMIT 5",
+  "params": {
+   "index_name": "entity_vector_index",
+   "embedding": "<1536 numbers for 'chatter'>",
+   "threshold": 0.85
+  },
+  "rows": [],
+  "error": null,
+  "note": ""
+ },
+ {
+  "test": "Q5 embedding 'chatter' the team's way lands nearest a chatter node",
+  "mode": "team",
+  "passed": false,
+  "expected": "nearest node name contains 'chatter'",
+  "got": "nearest: B Datum (0.615)",
+  "cypher": "",
+  "params": {},
+  "rows": [],
+  "error": null,
+  "note": "seen via Parley; may not happen on OpenAI directly (less certain)"
+ },
+ {
+  "test": "Q6 query_kg('How do I fix chatter?') returns fixes from the graph (no LLM fallback)",
+  "mode": "team",
+  "passed": false,
+  "expected": ">= 1 CorrectiveAction row",
+  "got": "0 rows; steps: 1. ground keywords (team DIRECT_CYPHER) ERROR (0) | 2. vector search (team VECTOR_CYPHER_MOD ERROR (0) | 2. vector search (team VECTOR_CYPHER_MOD ERROR (0) | 2. vector search (team VECTOR_CYPHER_MOD ERROR (0) | 2. vector search (team VECTOR_CYPHER_LEG (0) | 2. vector search (team VECTOR_CYPHER_LEG (0) | 2. vector search (team VECTOR_CYPHER_LEG (0) | team code console output (warnings it pr ERROR (0)",
+  "cypher": "",
+  "params": {},
+  "rows": [],
+  "error": null,
+  "note": "with the team code, the real system then asks Claude to write Cypher; results vary and can fail"
+ },
+ {
+  "test": "Q1 keyword search for 'chatter' finds the Chatter node",
+  "mode": "fixed",
+  "passed": true,
+  "expected": "no error; rows include 'Chatter'",
+  "got": "4 rows: ['Chatter', 'Chatter Vibration', 'Tool Chatter', 'Tool Chatter/Jumping']",
+  "cypher": "UNWIND $keywords AS kw\nMATCH (e)\nWHERE e.name IS NOT NULL\nWITH e, kw, toLower(kw) AS clean_kw, toLower(toString(e.name)) AS clean_name\nWHERE clean_name = clean_kw \n   OR (clean_name CONTAINS clean_kw AND size(clean_kw) > 3)\nRETURN labels(e) AS labels, toString(e.name) AS name, e.entity_type AS entity_type, kw AS matched_keyword\nORDER BY CASE WHEN clean_name = clean_kw THEN 0 ELSE 1 END\nLIMIT 200",
+  "params": {
+   "keywords": [
+    "chatter"
+   ]
+  },
+  "rows": [
+   {
+    "labels": [
+     "State",
+     "DomainEntity",
+     "FailureMode"
+    ],
+    "name": "Chatter",
+    "entity_type": "FailureMode",
+    "matched_keyword": "chatter"
+   },
+   {
+    "labels": [
+     "State",
+     "DomainEntity",
+     "FailureMode"
+    ],
+    "name": "Tool Chatter",
+    "entity_type": "FailureMode",
+    "matched_keyword": "chatter"
+   },
+   {
+    "labels": [
+     "State",
+     "DomainEntity",
+     "ToolState"
+    ],
+    "name": "Tool Chatter/Jumping",
+    "entity_type": "ToolState",
+    "matched_keyword": "chatter"
+   },
+   {
+    "labels": [
+     "State",
+     "DomainEntity",
+     "ProcessState"
+    ],
+    "name": "Chatter Vibration",
+    "entity_type": "ProcessState",
+    "matched_keyword": "chatter"
+   }
+  ],
+  "error": null,
+  "note": ""
+ },
+ {
+  "test": "Q2 fix template returns corrective actions for Chatter",
+  "mode": "fixed",
+  "passed": true,
+  "expected": ">= 1 CorrectiveAction row for FailureMode 'Chatter'",
+  "got": "13 rows, chatter fixes: ['Conservative Feeds And Speeds', 'Decrease Spindle Speed', 'Increase Depth Of Cut', 'Increase Spindle Speed', 'Lower Feed Rate', 'Reduce Axial Depth Of Cut']",
+  "cypher": "MATCH (fm:DomainEntity {entity_type: 'FailureMode'})\nWHERE fm.name IN $fm_list\nMATCH (p:DomainEntity)\nWHERE p.name IN $param_list\nMATCH path1 = (p)-[:CAN_CAUSE*1..2]->(fm) \nMATCH path2 = (ca:DomainEntity {entity_type: 'CorrectiveAction'})-[:ADDRESSES|CHANGES|INCREASES|DECREASES*1..2]->(p) \n\nOPTIONAL MATCH (ca)-[r:RESOLVES]->(fm) \n\nWITH ca, p, fm, \n     (length(path1) + length(path2)) AS totalPathLength,\n     CASE WHEN r IS NOT NULL THEN 1 ELSE 0 END AS hasResolves\n\nRETURN DISTINCT \n  ca.name AS CorrectiveAction, \n  p.entity_type AS ParameterType, \n  p.name AS Parameter, \n  fm.name AS FailureMode,\n  totalPathLength,\n  hasResolves\nORDER BY hasResolves DESC, totalPathLength ASC\nLIMIT 20",
+  "params": {
+   "fm_list": [
+    "Chatter"
+   ],
+   "param_list": [
+    "Flute Length",
+    "Axial Depth Of Cut",
+    "Struggling Sound",
+    "Spindle Speed",
+    "Feeds And Speeds",
+    "Depth Of Cut",
+    "Tool Contacting Wall",
+    "Spindle Speed Variation",
+    "Corner Cutting Speed",
+    "Finishing Pass Depth",
+    "Wall Thickness"
+   ]
+  },
+  "rows": [
+   {
+    "CorrectiveAction": "Increase Spindle Speed",
+    "ParameterType": "MachineProperty",
+    "Parameter": "Spindle Speed",
+    "FailureMode": "Chatter",
+    "totalPathLength": 2,
+    "hasResolves": 1
+   },
+   {
+    "CorrectiveAction": "Reduce Stepovers With More Radial And Less Axial Depth",
+    "ParameterType": "CuttingProperty",
+    "Parameter": "Axial Depth Of Cut",
+    "FailureMode": "Chatter",
+    "totalPathLength": 2,
+    "hasResolves": 0
+   },
+   {
+    "CorrectiveAction": "Reduce Axial Depth Of Cut",
+    "ParameterType": "CuttingProperty",
+    "Parameter": "Axial Depth Of Cut",
+    "FailureMode": "Chatter",
+    "totalPathLength": 2,
+    "hasResolves": 0
+   },
+   {
+    "CorrectiveAction": "Lower Feed Rate",
+    "ParameterType": "MachineProperty",
+    "Parameter": "Spindle Speed",
+    "FailureMode": "Chatter",
+    "totalPathLength": 2,
+    "hasResolves": 0
+   },
+   {
+    "CorrectiveAction": "Update Program With New Feed Rate",
+    "ParameterType": "MachineProperty",
+    "Parameter": "Spindle Speed",
+    "FailureMode": "Chatter",
+    "totalPathLength": 2,
+    "hasResolves": 0
+   },
+   {
+    "CorrectiveAction": "Decrease Spindle Speed",
+    "ParameterType": "MachineProperty",
+    "Parameter": "Spindle Speed",
+    "FailureMode": "Chatter",
+    "totalPathLength": 2,
+    "hasResolves": 0
+   },
+   {
+    "CorrectiveAction": "Reduce Feed And Speed",
+    "ParameterType": "MachineProperty",
+    "Parameter": "Spindle Speed",
+    "FailureMode": "Chatter",
+    "totalPathLength": 2,
+    "hasResolves": 0
+   },
+   {
+    "CorrectiveAction": "Conservative Feeds And Speeds",
+    "ParameterType": "MachineProperty",
+    "Parameter": "Spindle Speed",
+    "FailureMode": "Chatter",
+    "totalPathLength": 2,
+    "hasResolves": 0
+   },
+   {
+    "CorrectiveAction": "Reduce Feed And Speed",
+    "ParameterType": "CuttingProperty",
+    "Parameter": "Depth Of Cut",
+    "FailureMode": "Chatter",
+    "totalPathLength": 2,
+    "hasResolves": 0
+   },
+   {
+    "CorrectiveAction": "Reprogram Toolpath",
+    "ParameterType": "CuttingProperty",
+    "Parameter": "Depth Of Cut",
+    "FailureMode": "Chatter",
+    "totalPathLength": 2,
+    "hasResolves": 0
+   }
+  ],
+  "error": null,
+  "note": "params = graph nodes that CAN_CAUSE Chatter; rows for other failure modes are also returned (mixed results)"
+ },
+ {
+  "test": "Q3 primary vector query runs on Aura",
+  "mode": "fixed",
+  "passed": true,
+  "expected": "no syntax error",
+  "got": "ran (fixed mode uses the legacy CALL db.index.vector.queryNodes form)",
+  "cypher": "CALL db.index.vector.queryNodes($index_name, 50,$embedding) \nYIELD node, score\nWHERE score >= $threshold\nMATCH (node)-[r]-(connected)\nRETURN labels(connected) AS connected_labels, \n       connected.name AS connected_name, \n       connected.id AS connected_id,\n       connected.entity_type AS connected_entity_type,\n       score\nLIMIT 5",
+  "params": {
+   "index_name": "entity_vector_index",
+   "embedding": "<1536 numbers for 'chatter'>",
+   "threshold": 0.72
+  },
+  "rows": [
+   {
+    "connected_labels": [
+     "Chunk"
+    ],
+    "connected_name": null,
+    "connected_id": "int_8_chunk_18",
+    "connected_entity_type": null,
+    "score": 0.7299976944923401
+   },
+   {
+    "connected_labels": [
+     "Property",
+     "DomainEntity",
+     "FluteLength"
+    ],
+    "connected_name": "Flute Length",
+    "connected_id": null,
+    "connected_entity_type": "FluteLength",
+    "score": 0.7248038053512573
+   },
+   {
+    "connected_labels": [
+     "Property",
+     "DomainEntity",
+     "CuttingProperty"
+    ],
+    "connected_name": "Axial Depth Of Cut",
+    "connected_id": null,
+    "connected_entity_type": "CuttingProperty",
+    "score": 0.7248038053512573
+   },
+   {
+    "connected_labels": [
+     "State",
+     "DomainEntity",
+     "ProcessState"
+    ],
+    "connected_name": "Struggling Sound",
+    "connected_id": null,
+    "connected_entity_type": "ProcessState",
+    "score": 0.7248038053512573
+   },
+   {
+    "connected_labels": [
+     "Property",
+     "DomainEntity",
+     "CuttingProperty"
+    ],
+    "connected_name": "Spindle Speed",
+    "connected_id": null,
+    "connected_entity_type": "MachineProperty",
+    "score": 0.7248038053512573
+   }
+  ],
+  "error": null,
+  "note": ""
+ },
+ {
+  "test": "Q4 vector search for 'chatter' passes the 0.72 cutoff",
+  "mode": "fixed",
+  "passed": true,
+  "expected": ">= 1 row",
+  "got": "5 rows; best scores in graph: [('Chatter Vibration', 0.73), ('Chatter', 0.725), ('Tool Chatter', 0.719)]",
+  "cypher": "CALL db.index.vector.queryNodes($index_name, 50,$embedding) \nYIELD node, score\nWHERE score >= $threshold\nMATCH (node)-[r]-(connected)\nRETURN labels(connected) AS connected_labels, \n       connected.name AS connected_name, \n       connected.id AS connected_id,\n       connected.entity_type AS connected_entity_type,\n       score\nLIMIT 5",
+  "params": {
+   "index_name": "entity_vector_index",
+   "embedding": "<1536 numbers for 'chatter'>",
+   "threshold": 0.72
+  },
+  "rows": [
+   {
+    "connected_labels": [
+     "Chunk"
+    ],
+    "connected_name": null,
+    "connected_id": "int_8_chunk_18",
+    "connected_entity_type": null,
+    "score": 0.7299976944923401
+   },
+   {
+    "connected_labels": [
+     "Property",
+     "DomainEntity",
+     "FluteLength"
+    ],
+    "connected_name": "Flute Length",
+    "connected_id": null,
+    "connected_entity_type": "FluteLength",
+    "score": 0.7248038053512573
+   },
+   {
+    "connected_labels": [
+     "Property",
+     "DomainEntity",
+     "CuttingProperty"
+    ],
+    "connected_name": "Axial Depth Of Cut",
+    "connected_id": null,
+    "connected_entity_type": "CuttingProperty",
+    "score": 0.7248038053512573
+   },
+   {
+    "connected_labels": [
+     "State",
+     "DomainEntity",
+     "ProcessState"
+    ],
+    "connected_name": "Struggling Sound",
+    "connected_id": null,
+    "connected_entity_type": "ProcessState",
+    "score": 0.7248038053512573
+   },
+   {
+    "connected_labels": [
+     "Property",
+     "DomainEntity",
+     "CuttingProperty"
+    ],
+    "connected_name": "Spindle Speed",
+    "connected_id": null,
+    "connected_entity_type": "MachineProperty",
+    "score": 0.7248038053512573
+   }
+  ],
+  "error": null,
+  "note": ""
+ },
+ {
+  "test": "Q5 embedding 'chatter' the team's way lands nearest a chatter node",
+  "mode": "fixed",
+  "passed": true,
+  "expected": "nearest node name contains 'chatter'",
+  "got": "nearest: Chatter Vibration (0.73)",
+  "cypher": "",
+  "params": {},
+  "rows": [],
+  "error": null,
+  "note": "seen via Parley; may not happen on OpenAI directly (less certain)"
+ },
+ {
+  "test": "Q6 query_kg('How do I fix chatter?') returns fixes from the graph (no LLM fallback)",
+  "mode": "fixed",
+  "passed": true,
+  "expected": ">= 1 CorrectiveAction row",
+  "got": "8 rows; steps: 1. ground keywords (FIXED DIRECT_CYPHER: (17) | 2. vector search (FIXED: legacy syntax,  (5) | 2. vector search (FIXED: legacy syntax,  (5) | 2. vector search (FIXED: legacy syntax,  (5) | 3. causes + fixes (FIXED HARDCODED_CYPHE (8)",
+  "cypher": "",
+  "params": {},
+  "rows": [],
+  "error": null,
+  "note": "with the team code, the real system then asks Claude to write Cypher; results vary and can fail"
+ },
+ {
+  "test": "C1 safety steps are not stored as chatter fixes",
+  "mode": "graph",
+  "passed": false,
+  "expected": "0 of ['Shut Off Coolant', 'Feed Hold', 'Feed Hold Machine']",
+  "got": "stored as fixes: ['Feed Hold Machine', 'Shut Off Coolant', 'Feed Hold']",
+  "cypher": "MATCH (a:DomainEntity)-[:RESOLVES]->(:DomainEntity {name:'Chatter'}) WHERE a.name IN $names RETURN a.name AS fix",
+  "params": {
+   "names": [
+    "Shut Off Coolant",
+    "Feed Hold",
+    "Feed Hold Machine"
+   ]
+  },
+  "rows": [
+   {
+    "fix": "Feed Hold Machine"
+   },
+   {
+    "fix": "Shut Off Coolant"
+   },
+   {
+    "fix": "Feed Hold"
+   }
+  ],
+  "error": null,
+  "note": "'Shut Off Coolant' comes from an interview: 'feed hold the machine, maybe shut the coolant off... and check'"
+ },
+ {
+  "test": "C2 'chatter' is one concept in the graph",
+  "mode": "graph",
+  "passed": false,
+  "expected": "1 node (or linked synonyms)",
+  "got": "4 separate nodes: [('Chatter', 'FailureMode'), ('Tool Chatter', 'FailureMode'), ('Tool Chatter/Jumping', 'ToolState'), ('Chatter Vibration', 'ProcessState')]",
+  "cypher": "MATCH (n:DomainEntity) WHERE toLower(n.name) CONTAINS 'chatter' RETURN n.name AS name, n.entity_type AS type",
+  "params": {},
+  "rows": [
+   {
+    "name": "Chatter",
+    "type": "FailureMode"
+   },
+   {
+    "name": "Tool Chatter",
+    "type": "FailureMode"
+   },
+   {
+    "name": "Tool Chatter/Jumping",
+    "type": "ToolState"
+   },
+   {
+    "name": "Chatter Vibration",
+    "type": "ProcessState"
+   }
+  ],
+  "error": null,
+  "note": "fix and cause links are split across these nodes, so a search that finds one misses the others"
+ },
+ {
+  "test": "C3 every entity has an embedding (needed by vector search)",
+  "mode": "graph",
+  "passed": false,
+  "expected": "0 missing",
+  "got": "1 missing: ['Tapered Tool Geometry']",
+  "cypher": "MATCH (n:DomainEntity) WHERE n.embedding IS NULL RETURN n.name AS name, n.entity_type AS type",
+  "params": {},
+  "rows": [
+   {
+    "name": "Tapered Tool Geometry",
+    "type": "ToolGeometry"
+   }
+  ],
+  "error": null,
+  "note": ""
+ },
+ {
+  "test": "C4 corrective-action links all point action -> target",
+  "mode": "graph",
+  "passed": true,
+  "expected": "0 reversed links",
+  "got": "0 reversed: []",
+  "cypher": "MATCH (a)-[r:ADDRESSES|CHANGES|INCREASES|DECREASES|RESOLVES]->(b) WHERE b.entity_type = 'CorrectiveAction' RETURN a.name AS source, type(r) AS rel, b.name AS action",
+  "params": {},
+  "rows": [],
+  "error": null,
+  "note": ""
+ }
+]
