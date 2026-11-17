@@ -156,7 +156,7 @@ All of this is a simulator addition, not team code.
 `render.yaml` sets up one web service (`python server.py --real-graph --fixed`, health check `/healthz`, port from `PORT`).
 1. Render dashboard -> New -> Blueprint -> pick this repo.
 2. Fill in the secret env vars it asks for: `PARLEY_API_KEY`, `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`, `DEMO_KEY`
-   (any password; links then need `?key=...`), and `UROP_GITHUB_TOKEN` unless the team code is in `./teamcode`.
-3. Team code: `render_build.sh` uses `./teamcode` if present, otherwise clones the UROP repo with `UROP_GITHUB_TOKEN`
+   (any password; links then need `?key=...`).
+3. Team code: `render_build.sh` uses `./teamcode` (read-only copy, see `teamcode/README.md`) if present, otherwise clones the UROP repo with `UROP_GITHUB_TOKEN`
    (read-only, `.git` removed). Without either the build stops with a clear message.
 The free plan sleeps after ~15 idle minutes; the first visit afterwards takes about a minute.
