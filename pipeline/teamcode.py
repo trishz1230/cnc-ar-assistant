@@ -10,7 +10,10 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-REPO = Path(os.getenv("UROP_REPO", "/home/ubuntu/repos/inm-knowledge-graph"))
+_HERE = Path(__file__).resolve().parent.parent
+REPO = Path(os.getenv("UROP_REPO") or next(
+    (str(p) for p in (_HERE / "urop", _HERE / "teamcode") if (p / "LLMs" / "LLM_KG.py").exists()),
+    "/home/ubuntu/repos/inm-knowledge-graph"))
 _BLOCK = ("api_key", "sk-ant", "Anthropic(", "OpenAI(", "input(")
 
 

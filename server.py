@@ -60,7 +60,7 @@ calls = {k: [] for k in LIMITS}
 
 @web.middleware
 async def gate(req, handler):
-    if DEMO_KEY:
+    if DEMO_KEY and req.path != "/healthz":
         if req.query.get("key") != DEMO_KEY and req.cookies.get("demo_key") != DEMO_KEY:
             return web.Response(status=403, text="This demo needs the full link (with ?key=...).")
         if req.path in LIMITS:
@@ -80,6 +80,10 @@ async def index(_):
 
 async def ar_page(_):
     return web.FileResponse(ROOT / "ui" / "ar.html")
+
+
+async def healthz(_):
+    return web.Response(text="ok")
 
 
 async def console_page(_):
@@ -175,10 +179,10 @@ async def main():
     app = web.Application(middlewares=[gate])
     app.add_routes([web.get("/", index), web.get("/ws", ws_handler), web.get("/start", start), web.get("/speed", speed), web.post("/ask", ask),
                     web.get("/ar", ar_page), web.get("/go", go), web.get("/choose", choose), web.get("/machine", machine),
-                    web.get("/console", console_page), web.get("/simcfg", simcfg)])
+                    web.get("/console", console_page), web.get("/simcfg", simcfg), web.get("/healthz", healthz)])
     runner = web.AppRunner(app)
     await runner.setup()
-    port = int(sys.argv[sys.argv.index("--port") + 1]) if "--port" in sys.argv else 8080
+    port = int(sys.argv[sys.argv.index("--port") + 1]) if "--port" in sys.argv else int(os.environ.get("PORT", 8080))
     await web.TCPSite(runner, "0.0.0.0", port).start()
     print(f"serving on http://localhost:{port}  (LLM:", "on" if USE_LLM else "off", ")")
     await asyncio.Event().wait()
