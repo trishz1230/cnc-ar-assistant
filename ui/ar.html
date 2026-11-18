@@ -3,258 +3,279 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Machinist"><meta name="theme-color" content="#000000">
 <title>Machinist Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--glass:rgba(22,24,29,.72);--glass2:rgba(255,255,255,.07);--line:rgba(255,255,255,.09);--t1:#f5f5f7;--t2:rgba(235,235,245,.62);--t3:rgba(235,235,245,.38);
---blue:#0a84ff;--green:#30d158;--amber:#ffb340;--red:#ff453a;--r:26px;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sar:env(safe-area-inset-right);--sal:env(safe-area-inset-left)}
+:root{--mat:rgba(30,30,32,.80);--cellbg:rgba(255,255,255,.075);--cellhi:rgba(255,255,255,.14);--sep:rgba(84,84,88,.55);--l1:#fff;--l2:rgba(235,235,245,.6);--l3:rgba(235,235,245,.3);
+--tint:#0a84ff;--green:#30d158;--orange:#ff9f0a;--red:#ff453a;--yellow:#ffd60a;--indigo:#5e5ce6;--purple:#bf5af2;--teal:#40c8e0;--gray:#8e8e93;
+--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sar:env(safe-area-inset-right);--sal:env(safe-area-inset-left)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--t1);font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--l1);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;letter-spacing:-.2px;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
 #cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:none}
-#bg{position:fixed;inset:0;background:radial-gradient(120% 90% at 30% 40%,#2a2f38 0%,#121419 55%,#07080a 100%)}
-#bg:after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(70% 70% at 35% 45%,#000,transparent)}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
-svg{display:block}
-.glass{background:var(--glass);-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45)}
-/* ---------- overlay ---------- */
-#ov{position:fixed;top:calc(18px + var(--sat));bottom:calc(18px + var(--sab));right:calc(18px + var(--sar));width:400px;display:flex;flex-direction:column;gap:12px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-#ov.left{right:auto;left:calc(18px + var(--sal))}
-#head{border-radius:var(--r);padding:14px 14px 14px 16px;display:flex;align-items:center;gap:14px;transition:box-shadow .3s,border-color .3s}
-#head.alert{border-color:rgba(255,69,58,.55);box-shadow:0 0 0 1px rgba(255,69,58,.35),0 18px 50px rgba(255,69,58,.18)}
-#gauge{width:92px;height:54px;flex:none}
-#word{font:700 26px/1 -apple-system,"SF Pro Display","Inter",system-ui;letter-spacing:.3px}
-#sub{color:var(--t2);font-size:14px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
-#prog{height:4px;border-radius:2px;background:var(--glass2);margin-top:9px;overflow:hidden;width:190px}#prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .4s}
-.hbtn{width:40px;height:40px;border-radius:20px;background:var(--glass2);display:grid;place-items:center;flex:none}
-.hbtn:active{background:rgba(255,255,255,.16)}
-.c-ok{color:var(--green)}.c-watch{color:var(--amber)}.c-bad{color:var(--red)}.c-idle{color:var(--t1)}
-#body{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
-#body>#card{flex-shrink:0;max-height:100%;overflow:auto}#body:has(>#panel:not(:empty))>#card{max-height:62%}#body>#panel{min-height:0;overflow:auto}
-.card{border-radius:var(--r);padding:18px;overflow:auto;-webkit-overflow-scrolling:touch;animation:in .28s cubic-bezier(.2,.8,.2,1)}
-.card:empty{display:none}
-@keyframes in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
-#ov.min #body,#ov.min #dock{display:none}
-h2{font:700 24px/1.15 -apple-system,"SF Pro Display","Inter",system-ui;margin:0 0 4px;letter-spacing:.1px}
-.eyebrow{font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--t3);margin-bottom:6px}
-.muted{color:var(--t2);font-size:15px}
-.dots{display:flex;gap:6px;margin-bottom:14px}.dots i{height:4px;flex:1;border-radius:2px;background:var(--glass2)}.dots i.on{background:var(--blue)}
-.back{display:inline-flex;align-items:center;gap:2px;color:var(--blue);font-size:17px;font-weight:500;margin:-4px 0 10px -6px;padding:6px}
-.list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
-.row{display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 14px;border-radius:18px;background:var(--glass2);text-align:left;width:100%;transition:background .15s,transform .1s}
-.row:active{transform:scale(.985);background:rgba(255,255,255,.14)}
-.row.sel{background:rgba(48,209,88,.16);box-shadow:inset 0 0 0 1.5px rgba(48,209,88,.6)}
-.row .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;font-weight:700;font-size:17px;background:rgba(10,132,255,.18);color:#64b0ff}
-.row .tx{flex:1;min-width:0}.row .t{font-size:18px;font-weight:600}.row .s{font-size:13.5px;color:var(--t2);margin-top:2px}
-.row .chev{color:var(--t3);flex:none}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.chip{height:44px;padding:0 16px;border-radius:22px;background:var(--glass2);font-size:15.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
-.chip:active{background:rgba(255,255,255,.16)}.chip.red{color:var(--red)}
-.tag{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--glass2);color:var(--t2)}
-.tag.g{background:rgba(48,209,88,.15);color:var(--green)}.tag.a{background:rgba(255,179,64,.15);color:var(--amber)}.tag.r{background:rgba(255,69,58,.15);color:var(--red)}
-.primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:58px;border-radius:18px;background:var(--blue);font-size:18px;font-weight:650;margin-top:16px;transition:transform .1s,opacity .2s}
-.primary:active{transform:scale(.985)}.primary.go{background:var(--green);color:#03250f}.primary[disabled]{opacity:.35}
-.steps{counter-reset:s;list-style:none;margin:14px 0 0;padding:0}.steps li{counter-increment:s;display:flex;gap:12px;font-size:17px;padding:8px 0}
-.steps li:before{content:counter(s);flex:none;width:28px;height:28px;border-radius:14px;background:var(--glass2);display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--t2)}
-.issues li:before{content:"!";background:rgba(255,179,64,.18);color:var(--amber)}
-.watching{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(10,132,255,.12);color:#9ccbff;font-size:15px}
-.pulse{width:10px;height:10px;border-radius:5px;background:var(--blue);flex:none;animation:pu 1.4s infinite}@keyframes pu{0%{box-shadow:0 0 0 0 rgba(10,132,255,.6)}100%{box-shadow:0 0 0 12px rgba(10,132,255,0)}}
-.status{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--glass2);font-size:15px}
-.status.bad{background:rgba(255,69,58,.14);color:#ff8a82}
-details{margin-top:12px}summary{color:var(--blue);font-size:15px;font-weight:500;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
-.review{white-space:pre-wrap;font-size:14px;color:var(--t2);max-height:220px;overflow:auto;margin-top:8px}
-/* gcode */
-#tp{width:100%;height:150px;border-radius:16px;background:rgba(0,0,0,.35);margin-top:12px}
-.code{margin-top:12px;font:14.5px/1.6 ui-monospace,"SF Mono",Menlo,monospace;border-radius:14px;background:rgba(0,0,0,.3);padding:8px 0}
-.code div{padding:1px 14px;color:var(--t3);white-space:pre;overflow:hidden;text-overflow:ellipsis}.code div b{display:inline-block;width:42px;color:var(--t3);font-weight:400}
-.code div.cur{color:var(--t1);background:rgba(10,132,255,.22)}
+#bg{position:fixed;inset:0;background:radial-gradient(90% 80% at 35% 45%,#1d1f24 0%,#0b0c0e 60%,#000 100%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:left;letter-spacing:inherit}
+svg{display:block;flex:none}
+.mat{background:var(--mat);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 20px 60px rgba(0,0,0,.5)}
+/* side panel */
+#side{position:fixed;top:calc(12px + var(--sat));bottom:calc(12px + var(--sab));right:calc(12px + var(--sar));width:430px;border-radius:30px;display:flex;flex-direction:column;overflow:hidden}
+#side.min{bottom:auto}#side.min #tabs,#side.min #content,#side.min #talk,#side.min #strip{display:none}
+#top{display:flex;align-items:center;gap:14px;padding:16px 16px 14px 18px;transition:background .3s}
+#top.alert{background:rgba(255,69,58,.16)}
+#gauge{width:78px;height:46px}
+#word{font:700 28px/1.05 -apple-system,"SF Pro Display","Inter",system-ui;letter-spacing:.2px}
+#sub{color:var(--l2);font-size:15px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#prog{height:4px;border-radius:2px;background:rgba(120,120,128,.32);margin-top:8px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--tint);transition:width .4s}
+.ibtn{width:36px;height:36px;border-radius:18px;background:rgba(120,120,128,.24);display:grid;place-items:center;flex:none;color:var(--l1)}
+.ibtn:active{background:rgba(120,120,128,.4)}
+.c-ok{color:var(--green)}.c-watch{color:var(--orange)}.c-bad{color:var(--red)}.c-idle{color:var(--l1)}
+#strip{display:none;margin:0 14px 10px;padding:12px 14px;border-radius:14px;background:rgba(255,69,58,.18);color:#ff8a80;font-weight:600;font-size:16px;align-items:center;gap:10px;width:calc(100% - 28px)}
+#strip.show{display:flex}#strip span{flex:1}
+/* segmented control */
+#tabs{display:flex;margin:0 14px;padding:3px;border-radius:12px;background:rgba(118,118,128,.24);gap:2px}
+#tabs button{flex:1;height:38px;border-radius:9px;font-size:15px;font-weight:600;text-align:center;color:var(--l1);display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s}
+#tabs button.on{background:rgba(99,99,102,.9);box-shadow:0 3px 8px rgba(0,0,0,.25)}
+#content{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 18px}
+#content.anim{animation:push .28s cubic-bezier(.2,.8,.2,1)}@keyframes push{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+/* nav + titles */
+.navback{display:inline-flex;align-items:center;gap:2px;color:var(--tint);font-size:17px;margin:10px 0 0 -6px;padding:6px 6px 6px 0}
+.lt{font:700 30px/1.12 -apple-system,"SF Pro Display","Inter",system-ui;letter-spacing:.3px;margin:14px 2px 2px}
+.ls{color:var(--l2);font-size:15px;margin:0 2px}
+.lt.red{color:var(--red)}
+/* grouped lists */
+.sec{margin-top:22px}.sech{font-size:13px;color:var(--l2);text-transform:uppercase;letter-spacing:.1px;margin:0 16px 7px}
+.secf{font-size:13px;color:var(--l2);margin:7px 16px 0;line-height:1.35}
+.grp{background:var(--cellbg);border-radius:14px;overflow:hidden}
+.cell{display:flex;align-items:center;gap:13px;width:100%;min-height:54px;padding:10px 16px;position:relative;font-size:17px;transition:background .12s}
+button.cell:active{background:var(--cellhi)}
+.cell+.cell:before{content:"";position:absolute;top:0;right:0;left:16px;height:.5px;background:var(--sep)}
+.cell.ic+.cell:before,.cell+.cell.ic:before{left:59px}
+.ct{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ct .s{font-size:14px;color:var(--l2)}
+.sq{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
+.val{color:var(--l2);font-size:17px;flex:none}.chev{color:var(--l3);flex:none}
+.cell.blue{color:var(--tint)}.cell.dest{color:var(--red)}
+.num{width:30px;height:30px;border-radius:15px;background:rgba(10,132,255,.2);color:#5eb0ff;display:grid;place-items:center;font-weight:700;font-size:16px;flex:none}
+.cell.sel .num{background:var(--green);color:#fff}
+.box{width:26px;height:26px;border-radius:13px;border:2px solid rgba(235,235,245,.3);display:grid;place-items:center;flex:none;color:#fff;transition:all .15s}
+.box.on{background:var(--green);border-color:var(--green)}
+.pill{font-size:13px;font-weight:600;padding:4px 9px;border-radius:999px;flex:none;display:inline-flex;align-items:center;gap:4px}
+.pill.g{background:rgba(48,209,88,.16);color:var(--green)}.pill.o{background:rgba(255,159,10,.16);color:var(--orange)}
+.para{padding:14px 16px;font-size:17px;line-height:1.45;-webkit-user-select:text;user-select:text}
+.spin{width:20px;height:20px;border-radius:10px;border:2.5px solid rgba(235,235,245,.2);border-top-color:var(--l2);animation:sp .8s linear infinite;flex:none}@keyframes sp{to{transform:rotate(360deg)}}
+.pulse{width:10px;height:10px;border-radius:5px;background:var(--tint);flex:none;margin:0 10px;animation:pu 1.4s infinite}@keyframes pu{0%{box-shadow:0 0 0 0 rgba(10,132,255,.6)}100%{box-shadow:0 0 0 12px rgba(10,132,255,0)}}
+.note{color:#9ccbff}.note.bad{color:#ff8a80}
+.big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border-radius:16px;background:var(--tint);font-size:18px;font-weight:600;margin-top:22px;transition:transform .1s,opacity .2s}
+.big:active{transform:scale(.98)}.big.go{background:var(--green);color:#002b0d;position:sticky;bottom:0;box-shadow:0 -10px 24px 6px rgba(30,30,32,.9)}.big[disabled]{opacity:.35}
+details summary{list-style:none}summary::-webkit-details-marker{display:none}
+/* program */
+#tp{width:100%;height:170px;display:block}
+.code{font:15px/1.65 ui-monospace,"SF Mono",Menlo,monospace;padding:8px 0}
+.code div{padding:0 16px;color:var(--l3);white-space:pre;overflow:hidden;text-overflow:ellipsis}.code div b{display:inline-block;width:40px;font-weight:400;color:var(--l3)}
+.code div.cur{color:var(--l1);background:rgba(10,132,255,.25)}
 /* ask */
-.askbar{display:flex;gap:8px;margin-top:14px}
-.askbar input{flex:1;min-width:0;height:52px;border-radius:26px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--t1);font:17px -apple-system,system-ui;padding:0 18px;outline:none;-webkit-user-select:text;user-select:text}
-.askbar input:focus{border-color:rgba(10,132,255,.7)}
-.round{width:52px;height:52px;border-radius:26px;display:grid;place-items:center;flex:none;background:var(--blue)}
-.bubble{margin-top:14px;padding:14px 16px;border-radius:20px;background:var(--glass2);font-size:16.5px;line-height:1.45;-webkit-user-select:text;user-select:text}
-.bubble.q{background:rgba(10,132,255,.22);margin-left:40px;border-bottom-right-radius:6px}.bubble.a{border-bottom-left-radius:6px;margin-right:20px}
-.typing span{display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--t2);margin-right:4px;animation:ty 1s infinite}.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+.askbar{display:flex;gap:8px;margin-top:16px;align-items:center}
+.askbar input{flex:1;min-width:0;height:44px;border-radius:22px;border:0;background:rgba(118,118,128,.24);color:var(--l1);font:17px -apple-system,"Inter",system-ui;padding:0 16px;outline:none;-webkit-user-select:text;user-select:text}
+.askbar input::placeholder{color:var(--l3)}
+.send{width:44px;height:44px;border-radius:22px;background:var(--tint);display:grid;place-items:center;flex:none;color:#fff}
+.msgs{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.bub{max-width:86%;padding:10px 14px;border-radius:20px;font-size:17px;line-height:1.38;-webkit-user-select:text;user-select:text;white-space:pre-wrap}
+.bub.q{align-self:flex-end;background:var(--tint);border-bottom-right-radius:6px}.bub.a{align-self:flex-start;background:rgba(118,118,128,.3);border-bottom-left-radius:6px}
+.typing span{display:inline-block;width:8px;height:8px;border-radius:4px;background:var(--l2);margin-right:4px;animation:ty 1s infinite}.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
 @keyframes ty{0%,60%,100%{opacity:.25}30%{opacity:1}}
-.cap li{display:flex;gap:12px;align-items:flex-start;padding:9px 0;font-size:16.5px}.cap ul{list-style:none;margin:12px 0 0;padding:0}
-.cap .ci{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--glass2)}
-.foot{margin-top:14px;font-size:13px;color:var(--t3)}
-/* dock */
-#dock{border-radius:30px;padding:8px;display:flex;justify-content:space-between;align-items:center}
-.db{flex:1;height:62px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:var(--t2);transition:background .15s,color .15s}
-.db.on{background:rgba(255,255,255,.12);color:var(--t1)}.db:active{background:rgba(255,255,255,.16)}
-#mic{width:62px;height:62px;border-radius:31px;background:var(--blue);display:grid;place-items:center;flex:none;margin:0 6px;color:#fff;transition:transform .15s}
-#mic.live{background:var(--red);animation:mp 1.2s infinite}@keyframes mp{0%{box-shadow:0 0 0 0 rgba(255,69,58,.55)}100%{box-shadow:0 0 0 18px rgba(255,69,58,0)}}
-/* banner + splash */
-#banner{position:fixed;left:50%;top:calc(18px + var(--sat));transform:translate(-50%,-140%);border-radius:22px;padding:12px 20px 12px 14px;display:flex;align-items:center;gap:12px;max-width:min(560px,70vw);font-size:17px;font-weight:600;transition:transform .4s cubic-bezier(.2,.8,.2,1);z-index:20}
-#banner.show{transform:translate(-50%,0)}#banner .bi{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;flex:none}
-#splash{position:fixed;inset:0;display:grid;place-items:center;z-index:30;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-#splash .box{width:min(420px,86vw);border-radius:32px;padding:34px 30px 26px;text-align:center}
-.logo{width:72px;height:72px;border-radius:22px;margin:0 auto 18px;background:linear-gradient(145deg,#0a84ff,#30d158);display:grid;place-items:center;box-shadow:0 10px 30px rgba(10,132,255,.35)}
-#splash h1{font:700 30px/1.1 -apple-system,"SF Pro Display","Inter",system-ui;margin:0 0 8px}
-.linkbtn{color:var(--t2);font-size:15px;margin-top:14px;padding:8px}
-@media (orientation:portrait){#ov,#ov.left{top:auto;left:calc(14px + var(--sal));right:calc(14px + var(--sar));width:auto;max-width:640px;margin:0 auto;bottom:calc(14px + var(--sab));max-height:62vh}#sub{max-width:none}#prog{width:100%}}
-@media (max-width:520px){#ov{left:10px;right:10px;width:auto}}
+/* talk */
+#talk{padding:10px 14px 14px}
+#mic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border-radius:28px;background:rgba(118,118,128,.3);font-size:18px;font-weight:600;transition:background .2s}
+#mic .dot{width:36px;height:36px;border-radius:18px;background:var(--tint);display:grid;place-items:center;color:#fff}
+#mic.live{background:rgba(255,69,58,.22);color:#ff8a80}#mic.live .dot{background:var(--red);animation:mp 1.2s infinite}
+@keyframes mp{0%{box-shadow:0 0 0 0 rgba(255,69,58,.55)}100%{box-shadow:0 0 0 14px rgba(255,69,58,0)}}
+/* banner */
+#banner{position:fixed;left:calc(50% - 221px);top:calc(14px + var(--sat));transform:translate(-50%,-160%);border-radius:24px;padding:10px 20px 10px 10px;display:flex;align-items:center;gap:12px;max-width:min(520px,calc(100vw - 500px));font-size:16px;font-weight:600;transition:transform .45s cubic-bezier(.2,.8,.2,1);z-index:20}
+#banner.show{transform:translate(-50%,0)}#banner .bi{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;flex:none;color:#fff}
+/* welcome */
+#splash{position:fixed;inset:0;display:grid;place-items:center;z-index:30;background:rgba(0,0,0,.5)}
+#splash .sheet{width:min(540px,92vw);border-radius:34px;padding:44px 44px 30px;background:#1c1c1e;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.appicon{width:84px;height:84px;border-radius:20px;margin:0 auto 20px;background:linear-gradient(160deg,#3a8dff,#0050d0);display:grid;place-items:center;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25)}
+#splash h1{font:700 32px/1.15 -apple-system,"SF Pro Display","Inter",system-ui;text-align:center;margin:0 0 28px;letter-spacing:.2px}
+.feat{display:flex;gap:16px;align-items:flex-start;margin:0 0 22px}.feat .fi{width:44px;display:grid;place-items:center;color:var(--tint);padding-top:2px}
+.feat b{display:block;font-size:17px;margin-bottom:2px}.feat span{color:var(--l2);font-size:15px;line-height:1.35}
+.textbtn{display:block;margin:14px auto 0;color:var(--tint);font-size:17px;padding:8px;text-align:center}
+@media (orientation:portrait){#side{top:auto;left:calc(12px + var(--sal));width:auto;height:min(62vh,720px)}#banner{left:50%;max-width:90vw}}
 </style></head><body>
 <div id="bg"></div><video id="cam" playsinline muted autoplay></video>
 
-<div id="splash"><div class="box glass">
- <div class="logo"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/><circle cx="12" cy="12" r="3.2"/></svg></div>
- <h1>Machinist Assistant</h1><div class="muted">Checks your job before you start, watches the cut for chatter, and answers questions hands-free.</div>
- <button class="primary" onclick="boot(true)">Start</button>
- <button class="linkbtn" onclick="boot(false)">Start without camera</button>
+<div id="splash"><div class="sheet">
+ <div class="appicon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5z"/></svg></div>
+ <h1>Welcome to<br>Machinist Assistant</h1>
+ <div class="feat"><div class="fi" id="f1"></div><div><b>Checks before you cut</b><span>Reviews the G-code, your tools and tap tests, and flags problems before cycle start.</span></div></div>
+ <div class="feat"><div class="fi" id="f2"></div><div><b>Watches every cut</b><span>Spots chatter, spindle overload and tool wear, and gives you fixes from your shop's knowledge.</span></div></div>
+ <div class="feat"><div class="fi" id="f3"></div><div><b>Hands-free</b><span>Reads alerts out loud and answers questions by voice. It notices the changes you make on the machine.</span></div></div>
+ <button class="big" onclick="boot(true)">Continue</button>
+ <button class="textbtn" onclick="boot(false)">Start without camera</button>
 </div></div>
 
-<div id="banner" class="glass"><div class="bi"></div><div id="btext"></div></div>
+<div id="banner" class="mat"><div class="bi"></div><div id="btext"></div></div>
 
-<div id="ov">
- <div id="head" class="glass">
-  <svg id="gauge" viewBox="0 0 100 58"><path d="M8 52 A42 42 0 0 1 92 52" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9" stroke-linecap="round"/>
-   <path id="garc" d="M8 52 A42 42 0 0 1 92 52" fill="none" stroke="#30d158" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
-   <line id="gneedle" x1="50" y1="52" x2="50" y2="18" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="52" r="4.5" fill="#fff"/></svg>
-  <div style="flex:1;min-width:0"><div id="word" class="c-idle">Ready</div><div id="sub">Tap Setup to begin</div><div id="prog"><i></i></div></div>
-  <div style="display:flex;flex-direction:column;gap:8px">
-   <button class="hbtn" id="spk" onclick="toggleSpeak()" aria-label="Voice"></button>
-   <button class="hbtn" id="minb" onclick="ov.classList.toggle('min');drawIcons()" aria-label="Minimize"></button>
-  </div>
+<aside id="side" class="mat">
+ <div id="top">
+  <svg id="gauge" viewBox="0 0 100 58"><path d="M8 52 A42 42 0 0 1 92 52" fill="none" stroke="rgba(120,120,128,.35)" stroke-width="10" stroke-linecap="round"/>
+   <path id="garc" d="M8 52 A42 42 0 0 1 92 52" fill="none" stroke="#30d158" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+   <line id="gneedle" x1="50" y1="52" x2="50" y2="18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="52" r="5" fill="#fff"/></svg>
+  <div style="flex:1;min-width:0"><div id="word" class="c-idle">Ready</div><div id="sub">Set up a job to begin</div><div id="prog"><i></i></div></div>
+  <div style="display:flex;gap:8px"><button class="ibtn" id="spk" onclick="toggleSpeak()" aria-label="Voice"></button><button class="ibtn" id="minb" onclick="side.classList.toggle('min');drawIcons()" aria-label="Minimize"></button></div>
  </div>
- <div id="body"><div id="card" class="card glass"></div><div id="panel" class="card glass"></div></div>
- <div id="dock" class="glass">
-  <button class="db" id="d_setup" onclick="tog('setup')"></button>
-  <button class="db" id="d_gcode" onclick="tog('gcode')"></button>
-  <button id="mic" onclick="listen()" aria-label="Talk"></button>
-  <button class="db" id="d_ask" onclick="tog('ask')"></button>
-  <button class="db" id="d_cap" onclick="tog('cap')"></button>
- </div>
-</div>
+ <button id="strip" onclick="showIssue=true;go()"></button>
+ <nav id="tabs"><button id="t_setup" onclick="tab('setup')">Setup</button><button id="t_gcode" onclick="tab('gcode')">Program</button><button id="t_ask" onclick="tab('ask')">Ask</button><button id="t_cap" onclick="tab('cap')">Help</button></nav>
+ <main id="content"></main>
+ <div id="talk"><button id="mic" onclick="listen()"><span class="dot"></span><span id="micl">Talk to assistant</span></button></div>
+</aside>
 
 <script>
-const $=id=>document.getElementById(id),ov=$('ov');
-const I={ // stroke icons (24px)
- setup:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+const $=id=>document.getElementById(id),side=$('side');
+const I={
  code:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/>',
  ask:'<path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/>',
- cap:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
  spk:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
  mute:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
  min:'<path d="M6 15l6-6 6 6"/>',max:'<path d="M6 9l6 6 6-6"/>',
- chev:'<path d="M9 6l6 6-6 6"/>',backc:'<path d="M15 6l-6 6 6 6"/>',
- send:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ chev:'<path d="M9 6l6 6-6 6"/>',backc:'<path d="M15 5l-7 7 7 7"/>',
+ send:'<path d="M12 19V5M6 11l6-6 6 6"/>',
  check:'<path d="M5 12.5l4.5 4.5L19 7"/>',warn:'<path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4M12 17v.5"/>',
  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5z"/>',
- wave:'<path d="M2 12h3l2-6 3 12 3-9 2 6 2-3h5"/>',brain:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8.5M16 7.5l-3 8.5M8.5 6h7"/>',
+ wave:'<path d="M2 12h3l2-6 3 12 3-9 2 6 2-3h5"/>',graph:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8.5M16 7.5l-3 8.5M8.5 6h7"/>',
  log:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',pause:'<path d="M9 5v14M15 5v14"/>',
+ cpu:'<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+ doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.3"/>',
 };
 const ic=(n,s=22,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
-let speak=true,open=null,prog=null,cur={line:0,pos:[0,0,0],tool:'',rpm:0},setup=null,pre=null,issue=null,lvl=0,sel=null,p=0,pT=0,ready=false,wiz={step:0},answer=null,running=false,cam=null;
-const MACH=[['A','Mill A','Benchtop · 24k rpm'],['B','Mill B','Production VMC'],['C','Mill C','Older VMC']];
+let speak=true,view='setup',page=null,showIssue=false,prog=null,cur={line:0,pos:[0,0,0],tool:'',rpm:0},setup=null,pre=null,issue=null,lvl=0,sel=null,p=0,pT=0,ready=false,answer=null,running=false,cam=null,loaded=new Set();
+const MACH=[['A','Mill A','Benchtop · 24,000 rpm max'],['B','Mill B','Production VMC'],['C','Mill C','Older VMC']];
 const JOBS={demo_slots:['Three slots','Short demo · aluminum'],bracket_job_mixed:['Bracket','3 operations, 3 tools'],contour_long_reach:['Contour','Long-reach end mill'],face_plate_big_tool:['Face plate','2 in face mill'],pocket_high_rpm:['Pocket','High-speed finish'],production_slots:['Slot batch','12 slots, one tool']};
-function drawIcons(){[['setup','Setup'],['gcode','Program'],['ask','Ask'],['cap','Help']].forEach(([k,l])=>$('d_'+k).innerHTML=ic(k=='gcode'?'code':k)+l);$('mic').innerHTML=ic('mic',26);
- $('spk').innerHTML=ic(speak?'spk':'mute',20);$('minb').innerHTML=ic(ov.classList.contains('min')?'max':'min',20)}
+let pick={machine:'A',program:null};
+function drawIcons(){$('mic').querySelector('.dot').innerHTML=ic('mic',20,2.2);$('spk').innerHTML=ic(speak?'spk':'mute',18,2.2);$('minb').innerHTML=ic(side.classList.contains('min')?'max':'min',18,2.4);
+ $('f1').innerHTML=ic('shield',34,1.8);$('f2').innerHTML=ic('wave',34,1.8);$('f3').innerHTML=ic('mic',34,1.8)}
 function toggleSpeak(){speak=!speak;if(!speak&&window.speechSynthesis)speechSynthesis.cancel();drawIcons()}
 function say(t){if(!speak||!window.speechSynthesis||!t)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).slice(0,400));u.rate=1.02;speechSynthesis.speak(u)}
-function banner(t,kind){const b=$('banner'),c={ok:['var(--green)','check'],bad:['var(--red)','warn'],info:['var(--blue)','eye']}[kind||'info'];
- b.querySelector('.bi').style.background=c[0];b.querySelector('.bi').innerHTML=ic(c[1],18,2.4);$('btext').textContent=t;b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),4800)}
+function banner(t,kind){const b=$('banner'),c={ok:['var(--green)','check'],bad:['var(--red)','warn'],info:['var(--tint)','eye']}[kind||'info'];
+ b.querySelector('.bi').style.background=c[0];b.querySelector('.bi').innerHTML=ic(c[1],18,2.6);$('btext').textContent=t;b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),5000)}
 function mc(cmd,v){fetch('machine?cmd='+cmd+(v!==undefined?'&value='+v:''))}
-function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function boot(withCam){$('splash').style.display='none';if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}
  if(withCam&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920}},audio:false});$('cam').srcObject=cam;$('cam').style.display='block'}catch(e){banner('Camera not available. Running without it.','info')}}
- tog('setup')}
-function tog(n){open=open==n?null:n;['setup','gcode','ask','cap'].forEach(k=>$('d_'+k).classList.toggle('on',open==k));ov.classList.remove('min');drawIcons();drawPanel()}
-function setWord(w,c){$('word').textContent=w;$('word').className='c-'+c;$('head').classList.toggle('alert',c=='bad')}
-/* ---------- panels ---------- */
-function wizSteps(){const s=[{t:'machine'},{t:'job'}];if(setup&&prog){[...new Set(prog.lines.map(l=>(l.match(/\bT(\d+)/)||[])[0]).filter(Boolean))].forEach(t=>s.push({t:'tool',tool:t}))}s.push({t:'check'});return s}
-function drawPanel(){const P=$('panel');if(!open){P.innerHTML='';return}
- if(open=='cap'){P.innerHTML=`<div class="cap"><div class="eyebrow">Help</div><h2>What I can do</h2><ul>`+[
-  ['check','Check your G-code, tools and tap tests before you start'],['wave','Watch for chatter, spindle overload, tool wear and RPM limits'],
-  ['tool','Give you 2–3 fixes from your tap tests and the shop knowledge graph'],['eye','Notice what you change on the machine and tell you if it worked'],
-  ['ask','Answer questions — tap the mic and just ask'],['log','Log what worked so the knowledge graph can learn']].map(([i,t])=>`<li><span class="ci">${ic(i,18)}</span><span>${t}</span></li>`).join('')+
-  `</ul><div class="status">Say <b>“option one”</b>, <b>“back”</b>, <b>“pause”</b>, <b>“ignore”</b>, or ask anything.</div><div class="foot">Connected to: demo machine (simulator) · knowledge graph read-only</div></div>`;return}
- if(open=='gcode'){if(!prog){P.innerHTML='<div class="eyebrow">Program</div><h2>No program loaded</h2><div class="muted">Pick a job in Setup.</div>';return}
-  const n=prog.lines.length,i=Math.max(0,cur.line-1),a=Math.max(0,Math.min(i-3,n-8));
-  P.innerHTML=`<div class="eyebrow">Program</div><h2>${esc(JOBS[prog.name]?JOBS[prog.name][0]:prog.name)}</h2><div class="muted">Line ${cur.line||'–'} of ${n}${cur.tool?' · '+esc(cur.tool):''}${cur.rpm?' · '+cur.rpm+' rpm':''}</div><canvas id="tp"></canvas><div class="code">`+
-   prog.lines.slice(a,a+8).map((l,k)=>`<div class="${a+k==i&&cur.line?'cur':''}"><b>${a+k+1}</b>${esc(l)}</div>`).join('')+'</div>';drawTP();return}
- if(open=='ask'){const sug=issue?['Why is it chattering?','What else can I try?']:['How do I fix chatter?','Is this spindle speed safe?','What should I check before running?'];
-  P.innerHTML=`<div class="eyebrow">Ask</div><h2>Ask anything</h2><div class="askbar"><input id="q" placeholder="Type or tap the mic" enterkeyhint="send" onkeydown="if(event.key=='Enter')ask()"><button class="round" onclick="ask()">${ic('send',22,2.4)}</button></div>`+
-   (answer?`<div class="bubble q">${esc(answer.q)}</div><div class="bubble a">${answer.a==null?'<span class="typing"><span></span><span></span><span></span></span>':esc(answer.a)}</div>${answer.src?`<div class="foot">${esc(answer.src)}</div>`:''}`:`<div class="chips">${sug.map(s=>`<button class="chip" onclick="ask('${s}')">${s}</button>`).join('')}</div>`);return}
- // setup wizard
- const st=wizSteps(),k=Math.min(wiz.step,st.length-1),s=st[k],dots=`<div class="dots">${st.map((_,j)=>`<i class="${j<=k?'on':''}"></i>`).join('')}</div>`,
-  back=k?`<button class="back" onclick="wiz.step--;drawPanel()">${ic('backc',20,2.4)}Back</button>`:'';let h='';
- if(s.t=='machine')h=`<div class="eyebrow">Setup · step 1</div><h2>Which machine?</h2><div class="list">`+MACH.map(([m,t,d])=>`<button class="row" onclick="pick.machine='${m}';wiz.step=1;drawPanel()"><span class="ic">${m}</span><span class="tx"><div class="t">${t}</div><div class="s">${d}</div></span><span class="chev">${ic('chev',20)}</span></button>`).join('')+'</div>';
- else if(s.t=='job')h=`<div class="eyebrow">Setup · step 2</div><h2>Which job?</h2><div class="list">`+Object.entries(JOBS).map(([j,[t,d]])=>`<button class="row" onclick="startJob('${j}')"><span class="ic">${ic('code',20)}</span><span class="tx"><div class="t">${t}</div><div class="s">${d}</div></span><span class="chev">${ic('chev',20)}</span></button>`).join('')+'</div>';
- else if(s.t=='tool'){if(!setup){h='<h2>Loading tools…</h2>'}else{const T=setup.tool_list.find(x=>x.Tool==s.tool)||{},tested=T['Tap Tested'];
-  h=`<div class="eyebrow">Load tool · ${k-1} of ${st.length-3}</div><h2>${esc(s.tool)} · ${esc(T.Description||'Not in tool list')}</h2>
-   <div class="chips" style="margin-top:10px"><span class="tag">⌀ ${T.Diameter??'?'} in</span><span class="tag">Stickout ${T['Stickout (in)']??'?'} in</span>${tested?`<span class="tag g">${ic('check',14,2.6)}Tap test on file</span>`:`<span class="tag a">${ic('warn',14,2.4)}No tap test</span>`}</div>
-   ${tested?'':'<div class="status">Chatter limits for this tool are unknown. Tap test it now if you can; otherwise I\'ll watch it closely.</div>'}
-   <button class="primary" onclick="wiz.step++;drawPanel()">${ic('check',20,2.6)}Tool loaded</button>`}}
- else{const iss=pre?pre.issues:null;h=`<div class="eyebrow">Ready check</div><h2>${!pre?'Checking your program…':iss.length?iss.length+' thing'+(iss.length>1?'s':'')+' to look at':'Looks good'}</h2>`+
-   (!pre?'<div class="watching"><span class="pulse"></span>Reviewing G-code, tools and tap tests</div>':iss.length?`<ul class="steps issues">${iss.slice(0,4).map(i=>`<li>${esc(issueText(i))}</li>`).join('')}</ul>`:`<div class="muted">No problems found in the G-code or tool list.</div>`)+
-   (pre&&pre.unstable?`<div class="status">${pre.unstable} cut${pre.unstable>1?'s are':' is'} predicted to chatter. I'll watch ${pre.unstable>1?'them':'it'}.</div>`:'')+
-   (pre&&pre.review?`<details><summary>Read full review</summary><div class="review">${esc(pre.review)}</div></details>`:'')+
-   `<button class="primary go" ${ready?'':'disabled'} onclick="cycleStart()">Cycle start</button>`}
- P.innerHTML=back+dots+h}
-let pick={machine:'A',program:null};
-function cycleStart(){fetch('go');running=true;if(open=='setup')tog('setup');setWord('Running','ok');say('Cycle start')}
+ go()}
+function setWord(w,c){$('word').textContent=w;$('word').className='c-'+c;$('top').classList.toggle('alert',c=='bad')}
+/* ---------- list building blocks ---------- */
+const sec=(h,cells,f)=>`<div class="sec">${h?`<div class="sech">${h}</div>`:''}<div class="grp">${cells}</div>${f?`<div class="secf">${f}</div>`:''}</div>`;
+function cell(o){const tag=o.on?'button':'div',lead=o.icon?`<span class="sq" style="background:${o.color||'var(--gray)'}">${ic(o.icon,18,2.2)}</span>`:(o.lead||'');
+ return `<${tag} class="cell ${o.icon?'ic':''} ${o.cls||''}" ${o.on?`onclick="${o.on}"`:''}>${lead}<span class="ct"><span class="t">${o.t}</span>${o.s?`<span class="s">${o.s}</span>`:''}</span>${o.r||''}${o.chev?`<span class="chev">${ic('chev',18,2.4)}</span>`:''}</${tag}>`}
+const title=(t,s,cls)=>`<div class="lt ${cls||''}">${t}</div>${s?`<div class="ls">${s}</div>`:''}`;
+const back=(label,fn)=>`<button class="navback" onclick="${fn}">${ic('backc',22,2.6)}${label}</button>`;
+function tab(v){view=v;page=null;showIssue=false;go()}
+function go(anim=true){const C=$('content'),v=showIssue&&issue?'issue':view;
+ ['setup','gcode','ask','cap'].forEach(k=>$('t_'+k).classList.toggle('on',v==k));
+ const st=$('strip');st.classList.toggle('show',!!issue&&v!='issue');if(issue)st.innerHTML=`${ic('warn',20,2.4)}<span>${esc(issue.headline)}</span>View fixes${ic('chev',18,2.6)}`;
+ C.innerHTML=v=='issue'?vIssue():v=='gcode'?vProg():v=='ask'?vAsk():v=='cap'?vHelp():vSetup();
+ if(anim){C.classList.remove('anim');void C.offsetWidth;C.classList.add('anim')}if(v=='gcode')drawTP()}
+function refresh(...v){const cv=showIssue&&issue?'issue':view;if(!v.length||v.includes(cv))go(false)}
+/* ---------- setup: one checklist ---------- */
+function tools(){return prog?[...new Set(prog.lines.map(l=>(l.match(/\bT(\d+)/)||[])[0]).filter(Boolean))]:[]}
+function vSetup(){const M=MACH.find(m=>m[0]==pick.machine);
+ if(page=='machine')return back('Setup',"page=null;go()")+title('Machine')+sec('',MACH.map(([m,t,d])=>cell({t,s:d,on:`pickMachine('${m}')`,r:m==pick.machine?`<span style="color:var(--tint)">${ic('check',22,2.6)}</span>`:''})).join(''));
+ if(page=='job')return back('Setup',"page=null;go()")+title('Program')+sec('',Object.entries(JOBS).map(([j,[t,d]])=>cell({t,s:d,on:`startJob('${j}')`,r:j==pick.program?`<span style="color:var(--tint)">${ic('check',22,2.6)}</span>`:''})).join(''));
+ if(page=='review')return back('Setup',"page=null;go()")+title('Pre-run review')+sec('',`<div class="para">${esc(pre&&pre.review||'')}</div>`,'Written by the assistant from the G-code, tool list and tap tests.');
+ const T=tools(),allIn=T.length&&T.every(t=>loaded.has(t));
+ let h=title('Setup','Get the job ready, then press Cycle Start.');
+ h+=sec('Job',cell({icon:'cpu',color:'var(--gray)',t:'Machine',r:`<span class="val">${M[1]}</span>`,chev:1,on:"page='machine';go()"})+
+   cell({icon:'doc',color:'var(--tint)',t:'Program',r:`<span class="val">${pick.program?JOBS[pick.program][0]:'Choose'}</span>`,chev:1,on:"page='job';go()"}));
+ if(!pick.program)return h+`<div class="secf" style="margin-top:12px">Choose a program to see its tools and the pre-run check.</div>`;
+ h+=sec('Tools',!setup||!prog?cell({lead:'<span class="spin"></span>',t:'Loading tools…'}):T.map(t=>{const d=setup.tool_list.find(x=>x.Tool==t)||{},ok=d['Tap Tested'];
+   return cell({cls:'tool',lead:`<span class="box ${loaded.has(t)?'on':''}">${loaded.has(t)?ic('check',15,3):''}</span>`,t:`${esc(t)} · ${esc(d.Description||'Not in tool list')}`,s:`⌀ ${d.Diameter??'?'} in · ${d['Stickout (in)']??'?'} in stickout`,
+    r:ok?`<span class="pill g">Tap tested</span>`:`<span class="pill o">No tap test</span>`,on:`toggleTool('${t}')`})}).join(''),
+   setup&&prog?'Tap each tool once it’s in the tool changer.'+(T.some(t=>!(setup.tool_list.find(x=>x.Tool==t)||{})['Tap Tested'])?' Tools without a tap test have unknown chatter limits, so I’ll watch them closely.':''):'');
+ const iss=pre?pre.issues:null;
+ h+=sec('Pre-run check',!pre?cell({lead:'<span class="spin"></span>',t:'Checking G-code, tools and tap tests…'}):
+   (iss.length?iss.map(i=>cell({icon:'warn',color:'var(--orange)',t:esc(issueText(i))})).join(''):cell({icon:'check',color:'var(--green)',t:'No problems found',s:'G-code and tool list look good'}))+
+   (pre.unstable?cell({icon:'wave',color:'var(--yellow)',t:`${pre.unstable} cut${pre.unstable>1?'s':''} may chatter`,s:"I'll watch them during the run"}):'')+
+   (pre.review?cell({icon:'graph',color:'var(--indigo)',t:'Full review',chev:1,on:"page='review';go()"}):''));
+ const why=running?'':!pre||!ready?'Waiting for the pre-run check.':!allIn?'Check off each tool to continue.':'';
+ return h+`<button class="big go" ${ready&&allIn&&!running?'':'disabled'} onclick="cycleStart()">${running?'Running':'Cycle Start'}</button>`+(why?`<div class="secf" style="text-align:center">${why}</div>`:'')}
+function pickMachine(m){if(m!=pick.machine){pick.machine=m;pick.program=null;prog=setup=pre=null;ready=false}page=null;go()}
+function toggleTool(t){loaded.has(t)?loaded.delete(t):loaded.add(t);go(false)}
+function cycleStart(){fetch('go');running=true;setWord('Running','ok');say('Cycle start');tab('gcode')}
 function issueText(i){return{no_tap_test:`${i.tool} has no tap test`,rpm_above_machine_max:`Line ${i.line}: S${i.rpm} is above this machine's ${i.max_rpm} rpm limit`,spindle_overload_expected:`Spindle overload likely${i.line?' on line '+i.line:''}`,tool_not_in_library:`${i.tool} isn't in the tool list`}[i.kind]||(i.kind.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())+(i.line?' (line '+i.line+')':''))}
-function startJob(j){pick.program=j;setup=prog=pre=issue=null;ready=false;running=false;answer=null;lvl=0;$('card').innerHTML='';setWord('Ready','idle');$('sub').textContent='Preparing job';$('prog').firstChild.style.width='0';
- fetch(`start?mode=ar&machine=${pick.machine}&program=${j}`);wiz.step=2;drawPanel()}
-/* ---------- issue card: 0 options · 1 how · 2 why ---------- */
+function startJob(j){pick.program=j;setup=prog=pre=issue=null;ready=false;running=false;answer=null;lvl=0;page=null;loaded=new Set();setWord('Ready','idle');$('sub').textContent='Preparing job';$('prog').firstChild.style.width='0';
+ fetch(`start?mode=ar&machine=${pick.machine}&program=${j}`);go()}
+/* ---------- problem: fixes · steps · why ---------- */
 const PROB={chatter:'Chatter',overload:'Spindle overload',wear:'Tool wear'};
-function drawCard(){const C=$('card');if(!issue){C.innerHTML='';return}const o=issue.options||[];
- if(lvl==0){C.innerHTML=`<div class="eyebrow c-bad">${esc(PROB[issue.problem]||'Problem')} · line ${esc(issue.line??cur.line)}</div><h2>${esc(issue.headline)}</h2><div class="muted">${esc(issue.sub||'')}</div>`+
-  (issue.status?`<div class="status ${issue.statusBad?'bad':''}">${issue.status}</div>`:'')+
-  (o.length?`<div class="list">`+o.slice(0,issue.more?8:3).map(x=>`<button class="row ${issue.chosen&&issue.chosen.id==x.id?'sel':''}" onclick="pickOpt('${x.id}')"><span class="ic">${x.id}</span><span class="tx"><div class="t">${esc(x.label)}</div><div class="s">${esc(srcName(x))}</div></span><span class="chev">${ic('chev',20)}</span></button>`).join('')+'</div>':'<div class="watching"><span class="pulse"></span>Finding fixes…</div>')+
-  `<div class="chips">${o.length>3&&!issue.more?'<button class="chip" onclick="issue.more=1;drawCard()">More options</button>':''}<button class="chip" onclick="lvl=2;drawCard()">Why?</button><button class="chip" onclick="mc('feed_hold')">${ic('pause',16,2.6)}Pause</button><button class="chip red" onclick="choose('ignore')">Ignore</button></div>`}
- else if(lvl==1){C.innerHTML=`<button class="back" onclick="lvl=0;drawCard()">${ic('backc',20,2.4)}Options</button><div class="eyebrow">Option ${esc(sel.id)}</div><h2>${esc(sel.label)}</h2><ul class="steps">${sel.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
-  ${sel.why?`<div class="muted" style="margin-top:8px">${esc(sel.why)}</div>`:''}<div class="chips" style="margin-top:12px"><span class="tag">${esc(srcName(sel))}</span></div>
-  <div class="watching"><span class="pulse"></span>Make the change on the machine — I'll tell you when it's fixed.</div>`}
- else{C.innerHTML=`<button class="back" onclick="lvl=0;drawCard()">${ic('backc',20,2.4)}Options</button><div class="eyebrow">Why this is happening</div><h2>${esc(PROB[issue.problem]||'Problem')}</h2>${issue.detail?`<div style="font-size:16.5px;line-height:1.5;margin-top:10px">${esc(issue.detail)}</div>`:'<div class="watching"><span class="pulse"></span>Asking the assistant…</div>'}<div class="foot">From the knowledge graph and live machine data</div>`}}
+function vIssue(){const o=issue.options||[];
+ if(lvl==1&&sel)return back('Fixes',"lvl=0;go()")+title(esc(sel.label),esc(srcName(sel)))+
+   sec('Steps',sel.steps.map((s,k)=>cell({lead:`<span class="num">${k+1}</span>`,t:esc(s)})).join(''),sel.why?esc(sel.why):'')+
+   sec('',cell({lead:'<span class="pulse"></span>',t:'<span class="note">Make the change on the machine. I’ll tell you when it’s fixed.</span>'}));
+ if(lvl==2)return back('Fixes',"lvl=0;go()")+title('Why this is happening')+sec('',issue.detail?`<div class="para">${esc(issue.detail)}</div>`:cell({lead:'<span class="spin"></span>',t:'Asking the assistant…'}),'From the knowledge graph and live machine data.');
+ return title(esc(PROB[issue.problem]||'Problem'),`Line ${esc(issue.line??cur.line)} · ${esc(issue.sub||'')}`,'red')+
+  (issue.status?sec('',cell({lead:issue.statusBad?'':'<span class="pulse"></span>',t:`<span class="note ${issue.statusBad?'bad':''}">${issue.status}</span>`})):'')+
+  sec('Suggested fixes',o.length?o.slice(0,issue.more?8:3).map(x=>{const on=issue.chosen&&issue.chosen.id==x.id;return cell({cls:'fix'+(on?' sel':''),lead:`<span class="num">${on?ic('check',16,3):esc(x.id)}</span>`,t:esc(x.label),s:esc(srcName(x)),chev:1,on:`pickOpt('${esc(x.id)}')`})}).join('')+
+    (o.length>3&&!issue.more?cell({cls:'blue',t:'Show more fixes',on:'issue.more=1;go(false)'}):''):cell({lead:'<span class="spin"></span>',t:'Finding fixes…'}),'Pick one, or just make a change on the machine. I’ll notice either way.')+
+  sec('',cell({icon:'pause',color:'var(--tint)',t:'Pause feed',on:"mc('feed_hold')"})+cell({icon:'help',color:'var(--indigo)',t:'Why is this happening?',chev:1,on:'lvl=2;go()'})+cell({cls:'dest',t:'Ignore and keep cutting',on:"choose('ignore')"}))}
 function srcName(x){const s=x.source||'';return s=='knowledge graph'?'From the knowledge graph':s.includes('tap')?'From your tap test'+(x.graph?' + knowledge graph':''):s?s.charAt(0).toUpperCase()+s.slice(1)+(x.graph?' + knowledge graph':''):''}
-function pickOpt(id){sel=(issue.options||[]).find(x=>x.id==id);if(!sel)return;choose(id);lvl=1;drawCard();say(sel.steps[0])}
+function pickOpt(id){sel=(issue.options||[]).find(x=>String(x.id)==String(id));if(!sel)return;choose(sel.id);lvl=1;go();say(sel.steps[0])}
 function choose(id){if(issue)fetch(`choose?issue=${issue.id}&option=${id}`)}
-async function ask(t){t=t||($('q')&&$('q').value.trim());if(!t)return;answer={q:t,a:null};if(open!='ask')tog('ask');else drawPanel();
- try{const r=await fetch('ask?brief=1',{method:'POST',body:t}).then(r=>r.json());if(!r.ok){answer.a=r.error=='start a run first'?'Pick a job in Setup first, then ask again.':r.error;drawPanel()}}catch(e){answer.a='Connection problem — try again.';drawPanel()}}
+/* ---------- program, ask, help ---------- */
+function vProg(){if(!prog)return title('Program')+sec('',cell({t:'No program loaded',s:'Choose one in Setup'}));
+ const n=prog.lines.length,i=Math.max(0,cur.line-1),a=Math.max(0,Math.min(i-4,n-10));
+ return title(esc(JOBS[prog.name]?JOBS[prog.name][0]:prog.name),`Line ${cur.line||'–'} of ${n}${cur.tool?' · '+esc(cur.tool):''}${cur.rpm?' · '+cur.rpm.toLocaleString()+' rpm':''}`)+
+  sec('Toolpath','<canvas id="tp"></canvas>')+sec('G-code',`<div class="code">${prog.lines.slice(a,a+10).map((l,k)=>`<div class="${a+k==i&&cur.line?'cur':''}"><b>${a+k+1}</b>${esc(l)}</div>`).join('')}</div>`)}
+function vAsk(){const sug=issue?['Why is it chattering?','What else can I try?']:['How do I fix chatter?','Is this spindle speed safe?','What should I check before running?'];
+ return title('Ask','Type, or tap Talk and just ask.')+`<div class="askbar"><input id="q" placeholder="Ask about this job" enterkeyhint="send" onkeydown="if(event.key=='Enter')ask()"><button class="send" onclick="ask()">${ic('send',20,2.6)}</button></div>`+
+  (answer?`<div class="msgs"><div class="bub q">${esc(answer.q)}</div><div class="bub a">${answer.a==null?'<span class="typing"><span></span><span></span><span></span></span>':esc(answer.a)}</div></div>${answer.src?`<div class="secf">${esc(answer.src)}</div>`:''}`:
+   sec('Try asking',sug.map(s=>cell({cls:'blue',t:s,on:`ask('${s}')`})).join('')))}
+function vHelp(){return title('What I can do')+sec('',[['shield','var(--green)','Check the job before you start','G-code, tools and tap tests'],['wave','var(--red)','Watch every cut','Chatter, spindle overload, tool wear, RPM limits'],
+  ['tool','var(--orange)','Suggest fixes','From your tap tests and the shop knowledge graph'],['eye','var(--teal)','Notice what you change','And tell you whether it worked'],['ask','var(--tint)','Answer questions','Type or talk'],['log','var(--purple)','Remember what worked','Suggested updates for the knowledge graph']].map(([i,c,t,s])=>cell({icon:i,color:c,t,s})).join(''))+
+  sec('Voice commands',['“Option one”','“Back”','“Pause”','“Ignore”','Or ask any question'].map(t=>cell({t})).join(''))+
+  `<div class="secf" style="margin-top:18px">Connected to the demo machine (simulator). The knowledge graph is read-only.</div>`}
+async function ask(t){t=t||($('q')&&$('q').value.trim());if(!t)return;answer={q:t,a:null};if(view!='ask'||showIssue)tab('ask');else go(false);
+ try{const r=await fetch('ask?brief=1',{method:'POST',body:t}).then(r=>r.json());if(!r.ok){answer.a=r.error=='start a run first'?'Choose a program in Setup first, then ask again.':r.error;refresh('ask')}}catch(e){answer.a='Connection problem. Try again.';refresh('ask')}}
 let rec=null;
-function listen(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){banner('Voice input needs Safari or Chrome with dictation on','info');tog('ask');return}
- if(rec){rec.stop();return}rec=new R();rec.lang='en-US';rec.interimResults=false;$('mic').classList.add('live');if(window.speechSynthesis)speechSynthesis.cancel();
- rec.onend=()=>{$('mic').classList.remove('live');rec=null};rec.onerror=()=>{$('mic').classList.remove('live');rec=null};
+function listen(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){banner('Voice input needs Safari or Chrome with dictation on','info');tab('ask');return}
+ if(rec){rec.stop();return}rec=new R();rec.lang='en-US';rec.interimResults=false;$('mic').classList.add('live');$('micl').textContent='Listening…';if(window.speechSynthesis)speechSynthesis.cancel();
+ const end=()=>{$('mic').classList.remove('live');$('micl').textContent='Talk to assistant';rec=null};rec.onend=end;rec.onerror=end;
  rec.onresult=e=>{const t=e.results[0][0].transcript.trim(),l=t.toLowerCase(),m=l.match(/option (one|two|three|1|2|3)/);
-  if(m&&issue)pickOpt({one:'1',two:'2',three:'3'}[m[1]]||m[1]);else if(/^(go )?back/.test(l)){if(issue&&lvl){lvl=0;drawCard()}else if(open=='setup'&&wiz.step){wiz.step--;drawPanel()}}
+  if(m&&issue){showIssue=true;pickOpt({one:'1',two:'2',three:'3'}[m[1]]||m[1])}else if(/^(go )?back/.test(l)){if(issue&&lvl){lvl=0;go()}else if(page){page=null;go()}}
   else if(/^pause|^feed hold|^stop/.test(l))mc('feed_hold');else if(/^ignore/.test(l)&&issue)choose('ignore');else if(/^cycle start|^start/.test(l)&&ready&&!running)cycleStart();else ask(t)};rec.start()}
 /* ---------- gauge + toolpath ---------- */
-function gauge(){p+=(pT-p)*.18;const v=Math.min(Math.max(p,0),1),a=Math.PI*(1-v),col=v>.5?'#ff453a':v>.3?'#ffb340':'#30d158';
+function gauge(){p+=(pT-p)*.18;const v=Math.min(Math.max(p,0),1),a=Math.PI*(1-v),col=v>.5?'#ff453a':v>.3?'#ff9f0a':'#30d158';
  $('garc').setAttribute('stroke-dasharray',`${(v*100).toFixed(1)} 100`);$('garc').setAttribute('stroke',col);$('gneedle').setAttribute('x2',(50+Math.cos(a)*34).toFixed(1));$('gneedle').setAttribute('y2',(52-Math.sin(a)*34).toFixed(1));requestAnimationFrame(gauge)}
 function drawTP(){const c=$('tp');if(!c||!prog)return;const d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.scale(d,d);
- const S=prog.segments;let xs=[],ys=[];S.forEach(s=>{if(!s[6]){xs.push(s[0],s[2]);ys.push(s[1],s[3])}});if(!xs.length)return;const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pad=16,
+ const S=prog.segments;let xs=[],ys=[];S.forEach(s=>{if(!s[6]){xs.push(s[0],s[2]);ys.push(s[1],s[3])}});if(!xs.length)return;const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pad=18,
  k=Math.min((W-2*pad)/((x1-x0)||1),(H-2*pad)/((y1-y0)||1)),ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2,X=x=>ox+(x-x0)*k,Y=y=>H-oy-(y-y0)*k;g.lineCap='round';
- S.forEach(s=>{if(s[6])return;g.strokeStyle=s[5]<cur.line?'#0a84ff':s[5]==cur.line?'#ffffff':'rgba(255,255,255,.16)';g.lineWidth=s[5]==cur.line?3.5:2.2;g.beginPath();g.moveTo(X(s[0]),Y(s[1]));g.lineTo(X(s[2]),Y(s[3]));g.stroke()});
- if(cur.line){g.fillStyle='#ff453a';g.beginPath();g.arc(X(cur.pos[0]),Y(cur.pos[1]),5,0,7);g.fill()}}
+ S.forEach(s=>{if(s[6])return;g.strokeStyle=s[5]<cur.line?'#0a84ff':s[5]==cur.line?'#ffffff':'rgba(235,235,245,.18)';g.lineWidth=s[5]==cur.line?3.5:2.4;g.beginPath();g.moveTo(X(s[0]),Y(s[1]));g.lineTo(X(s[2]),Y(s[3]));g.stroke()});
+ if(cur.line){g.fillStyle='#ff453a';g.beginPath();g.arc(X(cur.pos[0]),Y(cur.pos[1]),5.5,0,7);g.fill()}}
 /* ---------- events ---------- */
 let ws;function connect(){ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+location.pathname.replace(/ar\/?$/,'')+'ws');ws.onclose=()=>setTimeout(connect,1500);ws.onmessage=onEvent}
 function onEvent(m){const e=JSON.parse(m.data);
  switch(e.kind){
- case 'setup':setup=e;if(open=='setup')drawPanel();break;
- case 'program':prog=e;$('sub').textContent=(JOBS[e.name]?JOBS[e.name][0]:e.name)+' · loaded';drawPanel();break;
- case 'preflight':pre={issues:e.issues,review:e.review,unstable:e.cuts.filter(c=>c.status=='Unstable').length};if(open=='setup')drawPanel();break;
- case 'ready':ready=true;drawPanel();$('sub').textContent='Ready for cycle start';say('Ready. Press cycle start when you are.');break;
+ case 'setup':setup=e;refresh('setup');break;
+ case 'program':prog=e;$('sub').textContent=(JOBS[e.name]?JOBS[e.name][0]:e.name)+' · loaded';refresh('setup','gcode');break;
+ case 'preflight':pre={issues:e.issues,review:e.review,unstable:e.cuts.filter(c=>c.status=='Unstable').length};refresh('setup');break;
+ case 'ready':ready=true;refresh('setup');$('sub').textContent='Ready for Cycle Start';say('Ready. Check off your tools, then press cycle start.');break;
  case 'status':Object.assign(cur,{line:e.line,pos:e.pos,tool:e.tool,rpm:e.rpm});
-  $('sub').textContent=e.state=='Hold'?'Feed hold':`Line ${e.line} · ${e.tool||'–'} · ${e.rpm} rpm`;if(prog)$('prog').firstChild.style.width=(100*e.line/prog.lines.length).toFixed(1)+'%';
-  if(!issue)setWord(e.state=='Hold'?'Paused':'Running',e.state=='Hold'?'watch':'ok');if(open=='gcode')drawPanel();break;
+  $('sub').textContent=e.state=='Hold'?'Feed hold':`Line ${e.line} · ${e.tool||'–'} · ${Number(e.rpm).toLocaleString()} rpm`;if(prog)$('prog').firstChild.style.width=(100*e.line/prog.lines.length).toFixed(1)+'%';
+  if(!issue)setWord(e.state=='Hold'?'Paused':'Running',e.state=='Hold'?'watch':'ok');refresh('gcode');break;
  case 'sensor':pT=e.detector.probability;if(!issue&&running)setWord(pT>.5?'Chatter':pT>.3?'Watch':'Running',pT>.5?'bad':pT>.3?'watch':'ok');break;
- case 'issue':if(open&&open!='ask')tog(open);issue=e;lvl=0;issue.status='';setWord(PROB[e.problem]?e.problem=='overload'?'Overload':PROB[e.problem]:'Alert','bad');drawCard();say(e.headline+'. Pick an option.');break;
- case 'issue_options':if(issue&&issue.id==e.id){issue.options=e.options;drawCard()}break;
- case 'issue_detail':if(issue&&issue.id==e.id){issue.detail=e.message;if(lvl==2)drawCard()}break;
+ case 'issue':issue=e;lvl=0;issue.status='';showIssue=true;setWord(e.problem=='overload'?'Overload':PROB[e.problem]||'Alert','bad');go();say(e.headline+'. Pick a fix.');break;
+ case 'issue_options':if(issue&&issue.id==e.id){issue.options=e.options;refresh('issue')}break;
+ case 'issue_detail':if(issue&&issue.id==e.id){issue.detail=e.message;if(lvl==2)refresh('issue')}break;
  case 'choice':if(issue&&issue.id==e.id)issue.chosen=e.option;break;
- case 'action_detected':if(issue&&issue.id==e.id){issue.status=`I see you ${esc(e.text)}. ${e.matches_choice?'That matches the option.':e.chosen?'Different from option '+esc(issue.chosen.id)+' — checking it anyway.':''} Watching the cut…`;issue.statusBad=false;lvl=0;drawCard();say('I see '+e.text+'. Checking.')}break;
- case 'reminder':if(issue){issue.status=esc(e.text);issue.statusBad=false;drawCard();say(e.text)}break;
- case 'issue_persists':if(issue){issue.status=esc(e.text);issue.statusBad=true;issue.chosen=null;lvl=0;drawCard();say(e.text)}break;
- case 'issue_closed':{const t={resolved:'Fixed',cleared_without_action:'Cleared on its own',dismissed:'Ignored',deferred:'OK — swap after this operation',job_ended:'Job ended'}[e.outcome]||e.outcome;
-  banner(t+(e.actions?' — '+e.actions:''),e.outcome=='resolved'?'ok':'info');say(t);issue=null;drawCard();setWord('Running','ok');break}
+ case 'action_detected':if(issue&&issue.id==e.id){issue.status=`I see you ${esc(e.text)}. ${e.matches_choice?'That matches the fix you picked.':e.chosen?'That’s different from fix '+esc(issue.chosen.id)+'. Checking it anyway.':''} Watching the cut…`;issue.statusBad=false;lvl=0;refresh('issue');say('I see '+e.text+'. Checking.')}break;
+ case 'reminder':if(issue){issue.status=esc(e.text);issue.statusBad=false;refresh('issue');say(e.text)}break;
+ case 'issue_persists':if(issue){issue.status=esc(e.text);issue.statusBad=true;issue.chosen=null;lvl=0;refresh('issue');say(e.text)}break;
+ case 'issue_closed':{const t={resolved:'Fixed',cleared_without_action:'Cleared on its own',dismissed:'Ignored',deferred:'OK, swap after this operation',job_ended:'Job ended'}[e.outcome]||e.outcome;
+  banner(t+(e.actions?': '+e.actions:''),e.outcome=='resolved'?'ok':'info');say(t);issue=null;showIssue=false;go(false);setWord('Running','ok');break}
  case 'feedback':break;
  case 'tool_done':{const n=e.issues.length,t=`${e.tool} finished in ${Math.max(1,Math.round(e.seconds/60))} min. `+(n?e.issues.map(i=>`${i.kind}: ${i.outcome.replace(/_/g,' ')}${i.did?' ('+i.did+')':''}`).join('; '):'No problems.');banner(t,n?'info':'ok');say(t);break}
- case 'rpm_limited':banner(`Spindle capped at ${e.max_rpm} rpm (program asks ${e.programmed_rpm})`,'bad');say('Spindle speed capped at the machine maximum');break;
- case 'answer':answer={q:e.question,a:e.answer,src:(e.kg_rows||[]).length?(e.kg_rows.length+' facts from the knowledge graph'):''};if(open!='ask')tog('ask');else drawPanel();say(e.answer);break;
- case 'done':running=false;setWord('Done','ok');$('sub').textContent='Program finished';$('prog').firstChild.style.width='100%';say('Program finished');break}}
-addEventListener('resize',()=>{if(open=='gcode')drawTP()});
-drawIcons();gauge();connect();
+ case 'rpm_limited':banner(`Spindle capped at ${e.max_rpm} rpm (program asks for ${e.programmed_rpm})`,'bad');say('Spindle speed capped at the machine maximum');break;
+ case 'answer':answer={q:e.question,a:e.answer,src:(e.kg_rows||[]).length?(e.kg_rows.length+' facts from the knowledge graph'):''};if(view!='ask'||showIssue)tab('ask');else go(false);say(e.answer);break;
+ case 'done':running=false;setWord('Done','ok');$('sub').textContent='Program finished';$('prog').firstChild.style.width='100%';say('Program finished');refresh('setup');break}}
+addEventListener('resize',()=>refresh('gcode'));
+drawIcons();gauge();connect();go(false);
 </script></body></html>
