@@ -27,7 +27,7 @@ svg{display:block}
 .hbtn:active{background:rgba(255,255,255,.16)}
 .c-ok{color:var(--green)}.c-watch{color:var(--amber)}.c-bad{color:var(--red)}.c-idle{color:var(--t1)}
 #body{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
-#body>#card{flex-shrink:0;max-height:64%;overflow:auto}#body>#panel{min-height:0;overflow:auto}
+#body>#card{flex-shrink:0;max-height:100%;overflow:auto}#body:has(>#panel:not(:empty))>#card{max-height:62%}#body>#panel{min-height:0;overflow:auto}
 .card{border-radius:var(--r);padding:18px;overflow:auto;-webkit-overflow-scrolling:touch;animation:in .28s cubic-bezier(.2,.8,.2,1)}
 .card:empty{display:none}
 @keyframes in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
