@@ -135,11 +135,16 @@ async def ask(req):
     s = state["sched"]
     if not s:
         return web.json_response({"ok": False, "error": "start a run first"})
+    if not getattr(s, "ml", None):
+        return web.json_response({"ok": False, "error": "job is still setting up - wait for Ready, then ask"}, status=409)
     busy = state["running"] and s.in_execute and not (s.mill.hold if getattr(s, "mill", None) else False)
-    if busy:
-        s.questions.append((0.0, text, brief))  # picked up at the next machine event
-    else:
-        await asyncio.get_running_loop().run_in_executor(None, s.on_question, text, brief)
+    try:
+        if busy:
+            s.questions.append((0.0, text, brief))  # picked up at the next machine event
+        else:
+            await asyncio.get_running_loop().run_in_executor(None, s.on_question, text, brief)
+    except Exception as e:
+        return web.json_response({"ok": False, "error": f"ask failed: {type(e).__name__}: {str(e)[:200]}"}, status=503)
     return web.json_response({"ok": True})
 
 

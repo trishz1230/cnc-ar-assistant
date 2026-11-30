@@ -65,7 +65,8 @@ class KG:
         self.uri, self._auth = uri, (user, password)
         self.host = uri.split("//")[-1].split(":")[0]
         self.local = self.host in ("localhost", "127.0.0.1")
-        self.driver = GraphDatabase.driver(uri, auth=(user, password), notifications_min_severity="OFF")
+        self.driver = GraphDatabase.driver(uri, auth=(user, password), notifications_min_severity="OFF",
+                                           connection_timeout=20, max_transaction_retry_time=30)
         self.log = []
         self.name = "practice graph (local Neo4j)" if self.local else f"real team graph ({self.host}, read-only)"
         self._vector = None

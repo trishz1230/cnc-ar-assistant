@@ -73,9 +73,21 @@ class Scheduler:
         text = self.program.read_text()
         self.emit("program", channel="internal", name=self.program.stem, lines=text.splitlines(),
                   segments=toolpath_segments(parse_blocks(text)), travel_mm=s["profile"]["travel_mm"])
-        self.emit("graph", channel="internal", graph=self.kg.name, size=self.kg.prepare())
-        self.ml = MLComputer(self.key, self.program)
-        self.preflight()
+        # Name the failing stage instead of dying silently (the UI used to spin forever here).
+        try:
+            size = self.kg.prepare()
+        except Exception as e:
+            self.emit("error", channel="websocket:ar", stage="knowledge graph connection",
+                      error=f"{type(e).__name__}: {str(e)[:300]}")
+            return self
+        self.emit("graph", channel="internal", graph=self.kg.name, size=size)
+        try:
+            self.ml = MLComputer(self.key, self.program)
+            self.preflight()
+        except Exception as e:
+            self.emit("error", channel="websocket:ar", stage="pre-run check",
+                      error=f"{type(e).__name__}: {str(e)[:300]}")
+            return self
         if self.interactive:
             self.emit("ready", channel="websocket:ar")
             while not self.go.wait(0.5):

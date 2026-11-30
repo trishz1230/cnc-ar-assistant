@@ -166,7 +166,7 @@ const I={
  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.3"/>',
 };
 const ic=(n,s=22,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
-let speak=true,view='setup',page=null,showIssue=false,prog=null,cur={line:0,pos:[0,0,0],tool:'',rpm:0},setup=null,pre=null,issue=null,lvl=0,sel=null,p=0,pT=0,ready=false,answer=null,running=false,cam=null,loaded=new Set(),feedbackDone=false,backendLive=false,fakeTimer=null,paused=false,doneClean=false;
+let speak=true,view='setup',page=null,showIssue=false,prog=null,cur={line:0,pos:[0,0,0],tool:'',rpm:0},setup=null,pre=null,issue=null,lvl=0,sel=null,p=0,pT=0,ready=false,answer=null,running=false,cam=null,loaded=new Set(),feedbackDone=false,backendLive=false,fakeTimer=null,paused=false,doneClean=false,lastError=null;
 const MACH=[['A','Mill A','Benchtop · 24,000 rpm max'],['B','Mill B','Production VMC'],['C','Mill C','Older VMC']];
 const JOBS={demo_slots:['Three slots','Short demo · aluminum'],bracket_job_mixed:['Bracket','3 operations, 3 tools'],contour_long_reach:['Contour','Long-reach end mill'],face_plate_big_tool:['Face plate','2 in face mill'],pocket_high_rpm:['Pocket','High-speed finish'],production_slots:['Slot batch','12 slots, one tool']};
 let pick={machine:'A',program:null};
@@ -215,7 +215,7 @@ function vSetup(){const M=MACH.find(m=>m[0]==pick.machine);
     r:ok?`<span class="pill g">Speed guide ready</span>`:`<span class="pill o">No speed guide</span>`,on:`toggleTool('${t}')`})}).join(''),
    setup&&prog?'Tick each tool once it’s in the tool changer.'+(T.some(t=>!(setup.tool_list.find(x=>x.Tool==t)||{})['Tap Tested'])?' Some tools have no speed guide yet, so I’ll watch them closely.':''):'');
  const iss=pre?pre.issues:null;
- h+=sec('Pre-run check',!pre?cell({lead:'<span class="spin"></span>',t:'Checking the program and tools…'}):
+ h+=sec('Pre-run check',lastError?cell({icon:'warn',color:'var(--red)',t:'Stopped: '+esc(lastError.stage),s:esc(lastError.error)}):!pre?cell({lead:'<span class="spin"></span>',t:'Checking the program and tools…'}):
    (iss.length?iss.map(i=>cell({icon:'warn',color:'var(--orange)',t:esc(issueText(i))})).join(''):cell({icon:'check',color:'var(--green)',t:'No problems found',s:'G-code and tool list look good'}))+
    (pre.unstable?cell({icon:'wave',color:'var(--yellow)',t:`${pre.unstable} cut${pre.unstable>1?'s':''} may chatter`,s:"I'll watch them during the run"}):'')+
    (pre.review?cell({icon:'graph',color:'var(--indigo)',t:'Full review',chev:1,on:"page='review';go()"}):''));
@@ -231,7 +231,7 @@ function resumeRun(){view='gcode';issue=null;showIssue=false;paused=false;feedba
 function cycleStart(){fetch('go');running=true;setWord('Running','ok');say('Cycle start');tab('gcode');
  if(!backendLive){cur={line:1,pos:[10,10,0],tool:'T1',rpm:8000};startFake(12,()=>designShow('chatter'))}}
 function issueText(i){return{no_tap_test:`${i.tool} has no speed guide yet`,rpm_above_machine_max:`Line ${i.line}: S${i.rpm} is above this machine's ${i.max_rpm} rpm limit`,spindle_overload_expected:`Spindle overload likely${i.line?' on line '+i.line:''}`,tool_not_in_library:`${i.tool} isn't in the tool list`}[i.kind]||(i.kind.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())+(i.line?' (line '+i.line+')':''))}
-function startJob(j){pick.program=j;setup=prog=pre=issue=null;ready=false;running=false;answer=null;lvl=0;page=null;loaded=new Set();setWord('Ready','idle');$('sub').textContent='Preparing job';$('prog').firstChild.style.width='0';
+function startJob(j){pick.program=j;setup=prog=pre=issue=null;ready=false;running=false;answer=null;lvl=0;page=null;loaded=new Set();lastError=null;setWord('Ready','idle');$('sub').textContent='Preparing job';$('prog').firstChild.style.width='0';
  fetch(`start?mode=ar&machine=${pick.machine}&program=${j}`);go();
  setTimeout(()=>{if(!setup&&pick.program==j&&!backendLive){designShow('ready');loaded=new Set();refresh('setup')}},1500)}
 /* ---------- problem: fixes · steps · why ---------- */
@@ -366,6 +366,7 @@ let ws;function connect(){if(location.protocol!='http:'&&location.protocol!='htt
  try{ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+location.pathname.replace(/ar\/?$/,'')+'ws');ws.onopen=()=>{backendLive=true;connState('● Live · demo data',false)};ws.onclose=()=>{backendLive=false;setTimeout(connect,1500)};ws.onmessage=onEvent}catch(e){connState('● Design preview · demo data',true)}}
 function onEvent(m){const e=JSON.parse(m.data);
  switch(e.kind){
+ case 'error':lastError=e;running=false;setWord('Stopped','bad');$('sub').textContent=e.stage+': '+e.error;banner('Stopped at '+e.stage+'. See Setup for the error.','bad');refresh('setup');break;
  case 'setup':setup=e;refresh('setup');break;
  case 'program':prog=e;$('sub').textContent=(JOBS[e.name]?JOBS[e.name][0]:e.name)+' · loaded';refresh('setup','gcode');break;
  case 'preflight':pre={issues:e.issues,review:e.review,unstable:e.cuts.filter(c=>c.status=='Unstable').length};refresh('setup');break;

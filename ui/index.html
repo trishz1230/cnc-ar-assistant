@@ -82,6 +82,7 @@ function draw(){const c=$('chart'),g=c.getContext('2d');g.clearRect(0,0,c.width,
  pts.forEach(p=>{g.fillStyle='#bbb';g.beginPath();g.arc(X(p.t),Y(p.truth?1:0),3,0,7);g.fill()});
  g.fillStyle='#9aa7b4';g.font='18px sans-serif';g.fillText('t='+T.toFixed(1)+' s',c.width-110,20)}
 function handle(e){
+ if(e.kind=='error'){$('banner').style.display='block';$('banner').textContent=`STOPPED at ${e.stage}: ${e.error}`;add('alert',`<b>STOPPED at ${esc(e.stage)}</b><div class="md">${esc(e.error)}</div>`);return}
  if(e.kind=='reset'){pts=[];$('feed').innerHTML='';$('status').innerHTML='';$('setup').innerHTML=e.machine?'loading machine '+esc(e.machine)+'...':'';$('banner').style.display='none';prog=null;$('listing').innerHTML='';$('pinfo').textContent='';draw();drawPath();return}
  if(e.kind=='program'){prog={...e,lastDone:0};cur={line:0,pos:[0,0,0],tool:null};$('pinfo').textContent=e.name+' ('+e.lines.length+' lines)';
   $('listing').innerHTML=e.lines.map((l,i)=>`<div id="gl${i+1}"><span class="n">${i+1}</span>${esc(l)}</div>`).join('');drawPath()}
