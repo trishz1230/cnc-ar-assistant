@@ -113,6 +113,7 @@ Needs a local Neo4j 5 (`docker run -d -p 7687:7687 -e NEO4J_AUTH=neo4j/simpasswo
 | Live chatter detection | `pipeline/detector.py` | stand-in random forest trained on machine A only |
 | Knowledge base | `pipeline/kg_neo4j.py` | practice graph in local Neo4j, or the **real team Aura graph** read-only (`--real-graph`); **team** Cypher from `LLMs/LLM_KG.py` |
 | LLM | `pipeline/llm.py` | **team** system prompt + `build_machine_context` from `claude_llm_synth.py`; Claude via Parley |
+| Mentor engine (Ask) | `pipeline/mentor.py` | **team, unchanged**: `LLM_manager.process_query` -> `LLM_KG.query_kg` -> `stability_margin.analyze_stability` -> `claude_llm_synth.ask_claude`, with the team code's own env vars (`ANTHROPIC_API_KEY`, `PARLEY_API_KEY`, `NEO4J_URI`/`NEO4J_USER`/`NEO4J_PASSWORD`). Used when fully configured; otherwise the labelled fallback above |
 | Scheduler / triggers | `pipeline/scheduler.py` | new |
 | iPad / AR | `ui/index.html`, `server.py` | web page stand-in |
 

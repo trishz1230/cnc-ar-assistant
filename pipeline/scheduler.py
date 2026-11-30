@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from . import mentor
 from .assist import Assist
 from .kg_neo4j import KG
 from .llm import LLM
@@ -265,6 +266,39 @@ class Scheduler:
         self.emit("machinist_action", channel="websocket:ar", action=f"machinist will replace {r['tool']} after this operation")
 
     def on_question(self, text, brief=False):
+        # Preferred path: the mentor repo's own manager -> query_kg -> stability -> synth,
+        # with the mentor code's env config. Only when that is fully configured; otherwise
+        # the labelled fallback below runs (offline tests, missing keys).
+        ok, why = mentor.ready()
+        if ok:
+            cur = self.last_det or {}
+            det = cur.get("detector", {})
+            s_arr, a_arr = self.ml.curves.get(cur.get("tool"), ([], []))
+            payload = {
+                "question": text,
+                "GCode Parser": {"raw_gcode": self.ml.gcode},
+                "IO Sender": {"machine_state": (self.status or {}).get("state", "Unknown"),
+                              "active_alarms": [], "current_tool": cur.get("tool", "Unknown"),
+                              "live_metrics": {"current_rpm": cur.get("rpm", 0),
+                                               "feed_rate": cur.get("feed", 0),
+                                               "spindle_load": cur.get("spindle_load_pct", 0)}},
+                "Chatter Detection": {"status": "Chatter Detected" if det.get("chatter") else "No chatter",
+                                      "dominant_frequency_hz": det.get("chatter_hz"),
+                                      "severity": "High" if det.get("chatter") else "Low"},
+                "Stability Analysis": {"current_adoc": cur.get("depth_mm", 0),
+                                       "lobe_speeds": [float(x) for x in s_arr],
+                                       "lobe_adocs": [float(x) for x in a_arr]},
+            }
+            try:
+                q = text + ("\n\n(Answer in at most 3 short sentences; it is shown and read aloud on an AR headset.)" if brief else "")
+                res = mentor.ask(q, payload)
+                return self.emit("answer", channel="websocket:ar", question=text,
+                                 keywords=dict(source="mentor LLM_manager.process_query", routing=res["routing"]),
+                                 kg_steps=[], kg_rows=res["kg_rows"], llm_prompt=res["prompt"],
+                                 engine=res["engine"], answer=res["answer"])
+            except Exception as e:
+                self.emit("answer", channel="internal", question=text, engine="mentor path failed, fell back",
+                          error=f"{type(e).__name__}: {str(e)[:200]}")
         kw = self.llm.keywords(text)
         kg = self.kg.query_like_team(kw["Subquery"], kw["Keywords"])
         cur = self.last_det

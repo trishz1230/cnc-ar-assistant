@@ -70,6 +70,9 @@ details summary{list-style:none}summary::-webkit-details-marker{display:none}
 .code{font:15px/1.65 ui-monospace,"SF Mono",Menlo,monospace;padding:8px 0}
 .code div{padding:0 16px;color:var(--l3);white-space:pre;overflow:hidden;text-overflow:ellipsis}.code div b{display:inline-block;width:40px;font-weight:400;color:var(--l3)}
 .code div.cur{color:var(--l1);background:rgba(10,132,255,.25)}
+.code .pl{display:block;font:15px/1.35 -apple-system,"Inter",system-ui;color:var(--l1)}
+.code .gc{display:block;font:12px/1.4 ui-monospace,"SF Mono",Menlo,monospace;color:var(--l3)}
+.code div{padding-top:5px;padding-bottom:5px}
 /* ask */
 .askbar{display:flex;gap:8px;margin-top:16px;align-items:center}
 .askbar input{flex:1;min-width:0;height:44px;border-radius:22px;border:0;background:rgba(118,118,128,.24);color:var(--l1);font:17px -apple-system,"Inter",system-ui;padding:0 16px;outline:none;-webkit-user-select:text;user-select:text}
@@ -86,6 +89,18 @@ details summary{list-style:none}summary::-webkit-details-marker{display:none}
 #mic .dot{width:36px;height:36px;border-radius:18px;background:var(--tint);display:grid;place-items:center;color:#fff}
 #mic.live{background:rgba(255,69,58,.22);color:#ff8a80}#mic.live .dot{background:var(--red);animation:mp 1.2s infinite}
 @keyframes mp{0%{box-shadow:0 0 0 0 rgba(255,69,58,.55)}100%{box-shadow:0 0 0 14px rgba(255,69,58,0)}}
+/* gauge label + connection */
+.gwrap{text-align:center}.glabel{font-size:11px;color:var(--l2);margin-top:1px;white-space:nowrap}
+#conn{font-size:12px;font-weight:600;color:var(--green);margin-top:4px}#conn.bad{color:var(--orange)}
+.big.hold{background:var(--red);color:#fff;position:sticky;bottom:0}
+/* design review switcher (prototype only, fake data) */
+#dfab{position:fixed;left:calc(12px + var(--sal));bottom:calc(12px + var(--sab));z-index:25;height:48px;padding:0 20px;border-radius:24px;background:rgba(30,30,32,.88);color:#fff;font-size:15px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+#dpanel{position:fixed;left:calc(12px + var(--sal));bottom:calc(72px + var(--sab));z-index:25;width:300px;max-height:70vh;overflow-y:auto;border-radius:20px;padding:16px;display:none}
+#dpanel.show{display:block}
+#dpanel h2{font-size:16px;margin:0 0 4px}#dpanel p{font-size:13px;color:var(--l2);margin:0 0 10px;line-height:1.4}
+#dpanel button{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:10px;font-size:15px;color:var(--l1)}
+#dpanel button:active,#dpanel button.on{background:rgba(255,255,255,.14)}
+#dpanel .dh{font-size:12px;color:var(--l2);text-transform:uppercase;letter-spacing:.4px;margin:12px 4px 4px}
 /* banner */
 #banner{position:fixed;left:calc(50% - 221px);top:calc(14px + var(--sat));transform:translate(-50%,-160%);border-radius:24px;padding:10px 20px 10px 10px;display:flex;align-items:center;gap:12px;max-width:min(520px,calc(100vw - 500px));font-size:16px;font-weight:600;transition:transform .45s cubic-bezier(.2,.8,.2,1);z-index:20}
 #banner.show{transform:translate(-50%,0)}#banner .bi{width:34px;height:34px;border-radius:17px;display:grid;place-items:center;flex:none;color:#fff}
@@ -104,7 +119,7 @@ details summary{list-style:none}summary::-webkit-details-marker{display:none}
 <div id="splash"><div class="sheet">
  <div class="appicon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5z"/></svg></div>
  <h1>Welcome to<br>Machinist Assistant</h1>
- <div class="feat"><div class="fi" id="f1"></div><div><b>Checks before you cut</b><span>Reviews the G-code, your tools and tap tests, and flags problems before cycle start.</span></div></div>
+ <div class="feat"><div class="fi" id="f1"></div><div><b>Checks before you cut</b><span>Reviews the program and your tools, and flags problems before cycle start.</span></div></div>
  <div class="feat"><div class="fi" id="f2"></div><div><b>Watches every cut</b><span>Spots chatter, spindle overload and tool wear, and gives you fixes from your shop's knowledge.</span></div></div>
  <div class="feat"><div class="fi" id="f3"></div><div><b>Hands-free</b><span>Reads alerts out loud and answers questions by voice. It notices the changes you make on the machine.</span></div></div>
  <button class="big" onclick="boot(true)">Continue</button>
@@ -113,12 +128,15 @@ details summary{list-style:none}summary::-webkit-details-marker{display:none}
 
 <div id="banner" class="mat"><div class="bi"></div><div id="btext"></div></div>
 
+<button id="dfab" onclick="designToggle()">Design states</button>
+<div id="dpanel" class="mat"><h2>Design states</h2><p>Prototype only — every state below uses fake data. The real AR and detection systems will send these states later.</p><div id="dstates"></div></div>
+
 <aside id="side" class="mat">
  <div id="top">
-  <svg id="gauge" viewBox="0 0 100 58"><path d="M8 52 A42 42 0 0 1 92 52" fill="none" stroke="rgba(120,120,128,.35)" stroke-width="10" stroke-linecap="round"/>
+  <div class="gwrap"><svg id="gauge" viewBox="0 0 100 58"><path d="M8 52 A42 42 0 0 1 92 52" fill="none" stroke="rgba(120,120,128,.35)" stroke-width="10" stroke-linecap="round"/>
    <path id="garc" d="M8 52 A42 42 0 0 1 92 52" fill="none" stroke="#30d158" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
-   <line id="gneedle" x1="50" y1="52" x2="50" y2="18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="52" r="5" fill="#fff"/></svg>
-  <div style="flex:1;min-width:0"><div id="word" class="c-idle">Ready</div><div id="sub">Set up a job to begin</div><div id="prog"><i></i></div></div>
+   <line id="gneedle" x1="50" y1="52" x2="50" y2="18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="52" r="5" fill="#fff"/></svg><div class="glabel">Chatter risk</div></div>
+  <div style="flex:1;min-width:0"><div id="word" class="c-idle">Ready</div><div id="sub">Set up a job to begin</div><div id="conn">● Live · demo data</div><div id="prog"><i></i></div></div>
   <div style="display:flex;gap:8px"><button class="ibtn" id="spk" onclick="toggleSpeak()" aria-label="Voice"></button><button class="ibtn" id="minb" onclick="side.classList.toggle('min');drawIcons()" aria-label="Minimize"></button></div>
  </div>
  <button id="strip" onclick="showIssue=true;go()"></button>
@@ -148,7 +166,7 @@ const I={
  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17v.3"/>',
 };
 const ic=(n,s=22,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
-let speak=true,view='setup',page=null,showIssue=false,prog=null,cur={line:0,pos:[0,0,0],tool:'',rpm:0},setup=null,pre=null,issue=null,lvl=0,sel=null,p=0,pT=0,ready=false,answer=null,running=false,cam=null,loaded=new Set();
+let speak=true,view='setup',page=null,showIssue=false,prog=null,cur={line:0,pos:[0,0,0],tool:'',rpm:0},setup=null,pre=null,issue=null,lvl=0,sel=null,p=0,pT=0,ready=false,answer=null,running=false,cam=null,loaded=new Set(),feedbackDone=false,backendLive=false,fakeTimer=null,paused=false,doneClean=false;
 const MACH=[['A','Mill A','Benchtop · 24,000 rpm max'],['B','Mill B','Production VMC'],['C','Mill C','Older VMC']];
 const JOBS={demo_slots:['Three slots','Short demo · aluminum'],bracket_job_mixed:['Bracket','3 operations, 3 tools'],contour_long_reach:['Contour','Long-reach end mill'],face_plate_big_tool:['Face plate','2 in face mill'],pocket_high_rpm:['Pocket','High-speed finish'],production_slots:['Slot batch','12 slots, one tool']};
 let pick={machine:'A',program:null};
@@ -158,7 +176,11 @@ function toggleSpeak(){speak=!speak;if(!speak&&window.speechSynthesis)speechSynt
 function say(t){if(!speak||!window.speechSynthesis||!t)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).slice(0,400));u.rate=1.02;speechSynthesis.speak(u)}
 function banner(t,kind){const b=$('banner'),c={ok:['var(--green)','check'],bad:['var(--red)','warn'],info:['var(--tint)','eye']}[kind||'info'];
  b.querySelector('.bi').style.background=c[0];b.querySelector('.bi').innerHTML=ic(c[1],18,2.6);$('btext').textContent=t;b.classList.add('show');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('show'),5000)}
-function mc(cmd,v){fetch('machine?cmd='+cmd+(v!==undefined?'&value='+v:''))}
+function mc(cmd,v){fetch('machine?cmd='+cmd+(v!==undefined?'&value='+v:'')) ;
+ if(!backendLive&&(cmd=='feed_hold'||cmd=='resume')){paused=cmd=='feed_hold';
+  setWord(paused?'Paused':(issue?'Chatter':'Running'),paused?'watch':(issue?'bad':'ok'));
+  $('sub').textContent=paused?'Feed hold (demo)':'Running (demo)';
+  banner(paused?'Feed paused (demo)':'Resumed (demo)',paused?'info':'ok');go(false)}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function boot(withCam){$('splash').style.display='none';if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}
  if(withCam&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920}},audio:false});$('cam').srcObject=cam;$('cam').style.display='block'}catch(e){banner('Camera not available. Running without it.','info')}}
@@ -174,7 +196,7 @@ function tab(v){view=v;page=null;showIssue=false;go()}
 function go(anim=true){const C=$('content'),v=showIssue&&issue?'issue':view;
  ['setup','gcode','ask','cap'].forEach(k=>$('t_'+k).classList.toggle('on',v==k));
  const st=$('strip');st.classList.toggle('show',!!issue&&v!='issue');if(issue)st.innerHTML=`${ic('warn',20,2.4)}<span>${esc(issue.headline)}</span>View fixes${ic('chev',18,2.6)}`;
- C.innerHTML=v=='issue'?vIssue():v=='gcode'?vProg():v=='ask'?vAsk():v=='cap'?vHelp():vSetup();
+ C.innerHTML=v=='issue'?vIssue():v=='gcode'?vProg():v=='ask'?vAsk():v=='cap'?vHelp():v=='done'?vDone():v=='fixed'?vFixed():vSetup();
  if(anim){C.classList.remove('anim');void C.offsetWidth;C.classList.add('anim')}if(v=='gcode')drawTP()}
 function refresh(...v){const cv=showIssue&&issue?'issue':view;if(!v.length||v.includes(cv))go(false)}
 /* ---------- setup: one checklist ---------- */
@@ -182,7 +204,7 @@ function tools(){return prog?[...new Set(prog.lines.map(l=>(l.match(/\bT(\d+)/)|
 function vSetup(){const M=MACH.find(m=>m[0]==pick.machine);
  if(page=='machine')return back('Setup',"page=null;go()")+title('Machine')+sec('',MACH.map(([m,t,d])=>cell({t,s:d,on:`pickMachine('${m}')`,r:m==pick.machine?`<span style="color:var(--tint)">${ic('check',22,2.6)}</span>`:''})).join(''));
  if(page=='job')return back('Setup',"page=null;go()")+title('Program')+sec('',Object.entries(JOBS).map(([j,[t,d]])=>cell({t,s:d,on:`startJob('${j}')`,r:j==pick.program?`<span style="color:var(--tint)">${ic('check',22,2.6)}</span>`:''})).join(''));
- if(page=='review')return back('Setup',"page=null;go()")+title('Pre-run review')+sec('',`<div class="para">${esc(pre&&pre.review||'')}</div>`,'Written by the assistant from the G-code, tool list and tap tests.');
+ if(page=='review')return back('Setup',"page=null;go()")+title('Pre-run review')+sec('',`<div class="para">${esc(pre&&pre.review||'')}</div>`,'Checked from the program and tool list.');
  const T=tools(),allIn=T.length&&T.every(t=>loaded.has(t));
  let h=title('Setup','Get the job ready, then press Cycle Start.');
  h+=sec('Job',cell({icon:'cpu',color:'var(--gray)',t:'Machine',r:`<span class="val">${M[1]}</span>`,chev:1,on:"page='machine';go()"})+
@@ -190,10 +212,10 @@ function vSetup(){const M=MACH.find(m=>m[0]==pick.machine);
  if(!pick.program)return h+`<div class="secf" style="margin-top:12px">Choose a program to see its tools and the pre-run check.</div>`;
  h+=sec('Tools',!setup||!prog?cell({lead:'<span class="spin"></span>',t:'Loading tools…'}):T.map(t=>{const d=setup.tool_list.find(x=>x.Tool==t)||{},ok=d['Tap Tested'];
    return cell({cls:'tool',lead:`<span class="box ${loaded.has(t)?'on':''}">${loaded.has(t)?ic('check',15,3):''}</span>`,t:`${esc(t)} · ${esc(d.Description||'Not in tool list')}`,s:`⌀ ${d.Diameter??'?'} in · ${d['Stickout (in)']??'?'} in stickout`,
-    r:ok?`<span class="pill g">Tap tested</span>`:`<span class="pill o">No tap test</span>`,on:`toggleTool('${t}')`})}).join(''),
-   setup&&prog?'Tap each tool once it’s in the tool changer.'+(T.some(t=>!(setup.tool_list.find(x=>x.Tool==t)||{})['Tap Tested'])?' Tools without a tap test have unknown chatter limits, so I’ll watch them closely.':''):'');
+    r:ok?`<span class="pill g">Speed guide ready</span>`:`<span class="pill o">No speed guide</span>`,on:`toggleTool('${t}')`})}).join(''),
+   setup&&prog?'Tick each tool once it’s in the tool changer.'+(T.some(t=>!(setup.tool_list.find(x=>x.Tool==t)||{})['Tap Tested'])?' Some tools have no speed guide yet, so I’ll watch them closely.':''):'');
  const iss=pre?pre.issues:null;
- h+=sec('Pre-run check',!pre?cell({lead:'<span class="spin"></span>',t:'Checking G-code, tools and tap tests…'}):
+ h+=sec('Pre-run check',!pre?cell({lead:'<span class="spin"></span>',t:'Checking the program and tools…'}):
    (iss.length?iss.map(i=>cell({icon:'warn',color:'var(--orange)',t:esc(issueText(i))})).join(''):cell({icon:'check',color:'var(--green)',t:'No problems found',s:'G-code and tool list look good'}))+
    (pre.unstable?cell({icon:'wave',color:'var(--yellow)',t:`${pre.unstable} cut${pre.unstable>1?'s':''} may chatter`,s:"I'll watch them during the run"}):'')+
    (pre.review?cell({icon:'graph',color:'var(--indigo)',t:'Full review',chev:1,on:"page='review';go()"}):''));
@@ -201,39 +223,85 @@ function vSetup(){const M=MACH.find(m=>m[0]==pick.machine);
  return h+`<button class="big go" ${ready&&allIn&&!running?'':'disabled'} onclick="cycleStart()">${running?'Running':'Cycle Start'}</button>`+(why?`<div class="secf" style="text-align:center">${why}</div>`:'')}
 function pickMachine(m){if(m!=pick.machine){pick.machine=m;pick.program=null;prog=setup=pre=null;ready=false}page=null;go()}
 function toggleTool(t){loaded.has(t)?loaded.delete(t):loaded.add(t);go(false)}
-function cycleStart(){fetch('go');running=true;setWord('Running','ok');say('Cycle start');tab('gcode')}
-function issueText(i){return{no_tap_test:`${i.tool} has no tap test`,rpm_above_machine_max:`Line ${i.line}: S${i.rpm} is above this machine's ${i.max_rpm} rpm limit`,spindle_overload_expected:`Spindle overload likely${i.line?' on line '+i.line:''}`,tool_not_in_library:`${i.tool} isn't in the tool list`}[i.kind]||(i.kind.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())+(i.line?' (line '+i.line+')':''))}
+function startFake(stopLine,onStop){clearInterval(fakeTimer);fakeTimer=setInterval(()=>{cur.line++;pT=doneClean?0.08:0.12;
+  $('sub').textContent=`${plainLine(prog.lines[cur.line-1]||'')} · ${cur.tool||'T1'}`;if(prog)$('prog').firstChild.style.width=Math.min(100,100*cur.line/prog.lines.length)+'%';
+  if(cur.line>=stopLine){clearInterval(fakeTimer);onStop()}else refresh('gcode')},700)}
+function resumeRun(){view='gcode';issue=null;showIssue=false;paused=false;feedbackDone=true;running=true;doneClean=false;
+ setWord('Running','ok');banner('Fixed — program continuing','ok');go(false);drawTP();if(!backendLive)startFake(prog.lines.length,()=>designShow('done'))}
+function cycleStart(){fetch('go');running=true;setWord('Running','ok');say('Cycle start');tab('gcode');
+ if(!backendLive){cur={line:1,pos:[10,10,0],tool:'T1',rpm:8000};startFake(12,()=>designShow('chatter'))}}
+function issueText(i){return{no_tap_test:`${i.tool} has no speed guide yet`,rpm_above_machine_max:`Line ${i.line}: S${i.rpm} is above this machine's ${i.max_rpm} rpm limit`,spindle_overload_expected:`Spindle overload likely${i.line?' on line '+i.line:''}`,tool_not_in_library:`${i.tool} isn't in the tool list`}[i.kind]||(i.kind.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase())+(i.line?' (line '+i.line+')':''))}
 function startJob(j){pick.program=j;setup=prog=pre=issue=null;ready=false;running=false;answer=null;lvl=0;page=null;loaded=new Set();setWord('Ready','idle');$('sub').textContent='Preparing job';$('prog').firstChild.style.width='0';
- fetch(`start?mode=ar&machine=${pick.machine}&program=${j}`);go()}
+ fetch(`start?mode=ar&machine=${pick.machine}&program=${j}`);go();
+ setTimeout(()=>{if(!setup&&pick.program==j&&!backendLive){designShow('ready');loaded=new Set();refresh('setup')}},1500)}
 /* ---------- problem: fixes · steps · why ---------- */
 const PROB={chatter:'Chatter',overload:'Spindle overload',wear:'Tool wear'};
 function vIssue(){const o=issue.options||[];
+ if(lvl==3)return title('Checking the cut','Give it a few seconds (demo)')+
+   sec('',cell({lead:'<span class="spin"></span>',t:'Watching the cut…',s:'In the real system this comes from the machine sensors.'}));
  if(lvl==1&&sel)return back('Fixes',"lvl=0;go()")+title(esc(sel.label),esc(srcName(sel)))+
    sec('Steps',sel.steps.map((s,k)=>cell({lead:`<span class="num">${k+1}</span>`,t:esc(s)})).join(''),sel.why?esc(sel.why):'')+
-   sec('',cell({lead:'<span class="pulse"></span>',t:'<span class="note">Make the change on the machine. I’ll tell you when it’s fixed.</span>'}));
- if(lvl==2)return back('Fixes',"lvl=0;go()")+title('Why this is happening')+sec('',issue.detail?`<div class="para">${esc(issue.detail)}</div>`:cell({lead:'<span class="spin"></span>',t:'Asking the assistant…'}),'From the knowledge graph and live machine data.');
+   sec('',cell({lead:'<span class="pulse"></span>',t:'<span class="note">Make the change on the machine, then tap Done.</span>'}))+
+   `<button class="big go" onclick="doneFix()">Done — check if it worked</button>`+
+   `<button class="big hold" onclick="${paused?"mc('resume')":"mc('feed_hold')"}">${paused?'Resume':'Pause feed'}</button>`;
+ if(lvl==2)return back('Fixes',"lvl=0;go()")+title('Why this is happening')+sec('',issue.detail?`<div class="para">${esc(issue.detail)}</div>`:cell({lead:'<span class="spin"></span>',t:'Asking the assistant…'}),'Based on what the machine is doing now.');
  return title(esc(PROB[issue.problem]||'Problem'),`Line ${esc(issue.line??cur.line)} · ${esc(issue.sub||'')}`,'red')+
   (issue.status?sec('',cell({lead:issue.statusBad?'':'<span class="pulse"></span>',t:`<span class="note ${issue.statusBad?'bad':''}">${issue.status}</span>`})):'')+
   sec('Suggested fixes',o.length?o.slice(0,issue.more?8:3).map(x=>{const on=issue.chosen&&issue.chosen.id==x.id;return cell({cls:'fix'+(on?' sel':''),lead:`<span class="num">${on?ic('check',16,3):esc(x.id)}</span>`,t:esc(x.label),s:esc(srcName(x)),chev:1,on:`pickOpt('${esc(x.id)}')`})}).join('')+
     (o.length>3&&!issue.more?cell({cls:'blue',t:'Show more fixes',on:'issue.more=1;go(false)'}):''):cell({lead:'<span class="spin"></span>',t:'Finding fixes…'}),'Pick one, or just make a change on the machine. I’ll notice either way.')+
-  sec('',cell({icon:'pause',color:'var(--tint)',t:'Pause feed',on:"mc('feed_hold')"})+cell({icon:'help',color:'var(--indigo)',t:'Why is this happening?',chev:1,on:'lvl=2;go()'})+cell({cls:'dest',t:'Ignore and keep cutting',on:"choose('ignore')"}))}
-function srcName(x){const s=x.source||'';return s=='knowledge graph'?'From the knowledge graph':s.includes('tap')?'From your tap test'+(x.graph?' + knowledge graph':''):s?s.charAt(0).toUpperCase()+s.slice(1)+(x.graph?' + knowledge graph':''):''}
+  sec('',cell({icon:'help',color:'var(--indigo)',t:'Why is this happening?',chev:1,on:'lvl=2;go()'})+cell({cls:'dest',t:issue.confirmIgnore?'Tap again to keep cutting':'Ignore and keep cutting',on:'ignoreTap()'}))+
+  `<button class="big hold" onclick="${paused?"mc('resume')":"mc('feed_hold')"}">${paused?'Resume':'Pause feed'}</button>`}
+function doneFix(){lvl=3;go(false);setTimeout(()=>{if(backendLive){issue=null;showIssue=false;paused=false;view='fixed';setWord('Fixed','ok');$('sub').textContent='Watching the cut';go(false)}else resumeRun()},1400)}
+function ignoreTap(){if(!issue.confirmIgnore){issue.confirmIgnore=1;go(false);return}choose('ignore');issue=null;showIssue=false;go()}
+function connState(txt,bad){const c=$('conn');c.textContent=txt;c.classList.toggle('bad',!!bad)}
+function vFixed(){return title('Fixed','Spindle to 6,200 rpm worked (demo)')+
+ (feedbackDone?sec('',cell({icon:'check',color:'var(--green)',t:'Thanks — saved for expert review',s:'Demo only.'})):
+  sec('Did that work?',cell({icon:'check',color:'var(--green)',t:'Yes — back to the program',on:'resumeRun()'})+cell({icon:'warn',color:'var(--orange)',t:'Not really',on:"designShow('still')"}),'Your answer helps the experts improve the advice.')+
+  sec('',cell({icon:'mic',color:'var(--tint)',t:'Add a voice note',s:'Say what you did differently (demo placeholder)',chev:1,on:'feedbackDone=1;go(false)'})))}
+function vDone(){return title('Job finished','Three slots · Mill A (demo)')+
+ sec('What happened',doneClean?cell({icon:'check',color:'var(--green)',t:'No problems — the whole program ran cleanly',s:'You can still ask questions any time from the Ask tab'}):
+  cell({icon:'warn',color:'var(--orange)',t:'1 problem: chatter during the second slot',s:'Fixed by spindle to 6,200 rpm, then the program ran to the end'})+cell({icon:'check',color:'var(--green)',t:'Finished with no other problems',s:'About 3 minutes'}))+
+ (doneClean?'':sec('Remember',cell({t:'For this tool and material, 6,200 rpm cut cleanly.'})))+
+ `<button class="big" onclick="designShow('setup')">Set up next job</button>`}
+function srcName(x){return ''}
 function pickOpt(id){sel=(issue.options||[]).find(x=>String(x.id)==String(id));if(!sel)return;choose(sel.id);lvl=1;go();say(sel.steps[0])}
 function choose(id){if(issue)fetch(`choose?issue=${issue.id}&option=${id}`)}
 /* ---------- program, ask, help ---------- */
+function plainLine(l){const s=String(l||'').trim();if(!s)return '—';
+ const c=s.match(/^\((.*)\)$/);if(c)return c[1].charAt(0).toUpperCase()+c[1].slice(1).toLowerCase();
+ const xy=(s.match(/X(-?[\d.]+)/)||[])[1],yy=(s.match(/Y(-?[\d.]+)/)||[])[1],zz=(s.match(/Z(-?[\d.]+)/)||[])[1],tt=(s.match(/\bT(\d+)/)||[])[1],ss=(s.match(/S(\d+)/)||[])[1];
+ if(/M6/.test(s))return `Load tool T${tt||''} and measure it`;
+ if(ss&&/M3/.test(s))return `Spindle on at ${Number(ss).toLocaleString()} rpm`;
+ if(/M30|M2/.test(s))return 'Program finished';if(/M5/.test(s))return 'Spindle off';
+ if(/^G0/.test(s)&&zz!==undefined)return Number(zz)>0?'Lift the tool clear (not cutting)':'Move the tool down into position';
+ if(/^G0/.test(s))return `Move quickly to X${xy||''} Y${yy||''} (not cutting)`;
+ if(/Z/.test(s)&&/^G1/.test(s))return `Lower the tool to Z${zz} — start cutting`;
+ if(/^G1/.test(s)&&(xy!==undefined||yy!==undefined))return `Cut in a straight line to X${xy||''} Y${yy||''}`;
+ if(/^G[23]/.test(s))return 'Cut along a curve';
+ if(/G21/.test(s))return 'Units in millimetres, absolute positions';
+ return 'Cutting move'}
 function vProg(){if(!prog)return title('Program')+sec('',cell({t:'No program loaded',s:'Choose one in Setup'}));
- const n=prog.lines.length,i=Math.max(0,cur.line-1),a=Math.max(0,Math.min(i-4,n-10));
- return title(esc(JOBS[prog.name]?JOBS[prog.name][0]:prog.name),`Line ${cur.line||'–'} of ${n}${cur.tool?' · '+esc(cur.tool):''}${cur.rpm?' · '+cur.rpm.toLocaleString()+' rpm':''}`)+
-  sec('Toolpath','<canvas id="tp"></canvas>')+sec('G-code',`<div class="code">${prog.lines.slice(a,a+10).map((l,k)=>`<div class="${a+k==i&&cur.line?'cur':''}"><b>${a+k+1}</b>${esc(l)}</div>`).join('')}</div>`)}
+ const n=prog.lines.length,i=Math.max(0,cur.line-1),a=Math.max(0,Math.min(i-4,n-10)),here=prog.lines[i]||'';
+ return title(esc(JOBS[prog.name]?JOBS[prog.name][0]:prog.name),`${plainLine(here)}${cur.tool?' · '+esc(cur.tool):''}${cur.rpm?' · '+cur.rpm.toLocaleString()+' rpm':''}`)+
+  sec('Now',cell({t:plainLine(here),s:here}))+
+  sec('Toolpath','<canvas id="tp"></canvas>')+sec('What the program is doing',`<div class="code">${prog.lines.slice(a,a+10).map((l,k)=>`<div class="${a+k==i&&cur.line?'cur':''}"><span class="pl">${esc(plainLine(l))}</span><span class="gc">${esc(l)}</span></div>`).join('')}</div>`)}
 function vAsk(){const sug=issue?['Why is it chattering?','What else can I try?']:['How do I fix chatter?','Is this spindle speed safe?','What should I check before running?'];
  return title('Ask','Type, or tap Talk and just ask.')+`<div class="askbar"><input id="q" placeholder="Ask about this job" enterkeyhint="send" onkeydown="if(event.key=='Enter')ask()"><button class="send" onclick="ask()">${ic('send',20,2.6)}</button></div>`+
   (answer?`<div class="msgs"><div class="bub q">${esc(answer.q)}</div><div class="bub a">${answer.a==null?'<span class="typing"><span></span><span></span><span></span></span>':esc(answer.a)}</div></div>${answer.src?`<div class="secf">${esc(answer.src)}</div>`:''}`:
    sec('Try asking',sug.map(s=>cell({cls:'blue',t:s,on:`ask('${s}')`})).join('')))}
-function vHelp(){return title('What I can do')+sec('',[['shield','var(--green)','Check the job before you start','G-code, tools and tap tests'],['wave','var(--red)','Watch every cut','Chatter, spindle overload, tool wear, RPM limits'],
-  ['tool','var(--orange)','Suggest fixes','From your tap tests and the shop knowledge graph'],['eye','var(--teal)','Notice what you change','And tell you whether it worked'],['ask','var(--tint)','Answer questions','Type or talk'],['log','var(--purple)','Remember what worked','Suggested updates for the knowledge graph']].map(([i,c,t,s])=>cell({icon:i,color:c,t,s})).join(''))+
+function vHelp(){return title('What I can do')+sec('',[['shield','var(--green)','Check the job before you start','Program, tools and machine limits'],['wave','var(--red)','Watch every cut','Chatter, spindle overload, tool wear, RPM limits'],
+  ['tool','var(--orange)','Suggest fixes','Clear steps you can try right away'],['eye','var(--teal)','Notice what you change','And tell you whether it worked'],['ask','var(--tint)','Answer questions','Type or talk'],['log','var(--purple)','Remember what worked','So the next job goes better']].map(([i,c,t,s])=>cell({icon:i,color:c,t,s})).join(''))+
   sec('Voice commands',['“Option one”','“Back”','“Pause”','“Ignore”','Or ask any question'].map(t=>cell({t})).join(''))+
-  `<div class="secf" style="margin-top:18px">Connected to the demo machine (simulator). The knowledge graph is read-only.</div>`}
+  `<div class="secf" style="margin-top:18px">Connected to the demo machine (simulator).</div>`}
+function demoAnswer(t){const l=t.toLowerCase();
+ if(l.includes('chatter')||l.includes('vibrat'))return{txt:'This speed is not a calm one for this tool. Try spindle to 6,200 rpm first, keep cutting, and I will listen for 20 seconds.',fix:1};
+ if(l.includes('speed')||l.includes('rpm')||l.includes('safe'))return{txt:'This machine goes up to 24,000 rpm. For this tool, 6,200 rpm is a calmer speed to try.',fix:1};
+ if(l.includes('worn')||l.includes('wear')||l.includes('tool'))return{txt:'Check the cutting edge for chips or a dull shine. If the finish looks rough, swap in a sharp tool.',fix:3};
+ if(l.includes('before')||l.includes('check'))return{txt:'Before you start: check each tool is ticked in Setup, read any warnings in the pre-run check, then press Cycle Start.',fix:0};
+ if(l.includes('else')||l.includes('another')||l.includes('other'))return{txt:'Yes. You can cut the depth by half, or take the feed to 60%. Pick one from the fixes and tap Done when you have made the change.',fix:2};
+ return{txt:'Here is the short version: follow the fix steps on screen, make one change at a time, then tap Done so I can check the cut.',fix:0}}
 async function ask(t){t=t||($('q')&&$('q').value.trim());if(!t)return;answer={q:t,a:null};if(view!='ask'||showIssue)tab('ask');else go(false);
+ if(!backendLive){const d=demoAnswer(t);setTimeout(()=>{answer={q:t,a:d.txt,src:'Demo answer'};refresh('ask');say(d.txt)},600);return}
  try{const r=await fetch('ask?brief=1',{method:'POST',body:t}).then(r=>r.json());if(!r.ok){answer.a=r.error=='start a run first'?'Choose a program in Setup first, then ask again.':r.error;refresh('ask')}}catch(e){answer.a='Connection problem. Try again.';refresh('ask')}}
 let rec=null;
 function listen(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){banner('Voice input needs Safari or Chrome with dictation on','info');tab('ask');return}
@@ -250,8 +318,52 @@ function drawTP(){const c=$('tp');if(!c||!prog)return;const d=devicePixelRatio||
  k=Math.min((W-2*pad)/((x1-x0)||1),(H-2*pad)/((y1-y0)||1)),ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2,X=x=>ox+(x-x0)*k,Y=y=>H-oy-(y-y0)*k;g.lineCap='round';
  S.forEach(s=>{if(s[6])return;g.strokeStyle=s[5]<cur.line?'#0a84ff':s[5]==cur.line?'#ffffff':'rgba(235,235,245,.18)';g.lineWidth=s[5]==cur.line?3.5:2.4;g.beginPath();g.moveTo(X(s[0]),Y(s[1]));g.lineTo(X(s[2]),Y(s[3]));g.stroke()});
  if(cur.line){g.fillStyle='#ff453a';g.beginPath();g.arc(X(cur.pos[0]),Y(cur.pos[1]),5.5,0,7);g.fill()}}
+/* ---------- design review states (fake data; real systems send these later) ---------- */
+const DSTATES=[['Job',[['setup','1 · Setup — choose machine & program'],['ready','2 · Ready — tools checked, pre-run clear'],['running','3 · Running — all good'],['watch','4 · Watch — sound is changing'],['clean','5 · No problems — just ask a question']]],
+['Problem',[['chatter','6 · Problem — chatter'],['overload','7 · Problem — spindle overload'],['wear','8 · Problem — tool wear'],['steps','9 · Fix steps'],['why','10 · Why is this happening?'],['still','11 · Still there — try another fix']]],
+['After',[['fixed','12 · Fixed — did that work?'],['done','13 · Job finished — summary'],['askex','14 · Ask — example answer'],['offline','15 · Connection lost']]]];
+function designToggle(){$('dpanel').classList.toggle('show')}
+function designBase(){pick={machine:'A',program:'demo_slots'};page=null;feedbackDone=false;
+ prog={name:'demo_slots',lines:['(THREE SLOTS - ALUMINUM)','G21 G90 G17','T1 M6','S8000 M3','G0 X10 Y10','G0 Z5','G1 Z-2 F200','G1 X50 Y10 F800','G1 Y16','G1 X10 Y16','G0 Z5','G0 X10 Y24','G1 Z-2 F200','G1 X50 Y24 F800','G1 Y30','G1 X10 Y30','G0 Z5','G0 X10 Y38','G1 Z-2 F200','G1 X50 Y38 F800','G1 Y44','G1 X10 Y44','G0 Z25','M5 M30'],
+  segments:[[10,10,50,10,0,8,0],[50,10,50,16,0,9,0],[50,24,10,24,0,14,0],[10,38,50,38,0,20,0]]};
+ setup={tool_list:[{Tool:'T1',Description:'6 mm end mill',Diameter:0.236,'Stickout (in)':1.2,'Tap Tested':true},{Tool:'T2',Description:'10 mm end mill',Diameter:0.394,'Stickout (in)':1.5,'Tap Tested':false}]};
+ pre={issues:[],review:'Demo review: the program and tools look consistent. One cut may chatter; I will watch it during the run.',unstable:1};
+ cur={line:12,pos:[50,30,0],tool:'T1',rpm:8000};loaded=new Set();ready=false;running=false;issue=null;showIssue=false;sel=null;lvl=0;answer=null;pT=0.1;
+ $('prog').firstChild.style.width='50%';connState('● Live · demo data',false)}
+function designIssue(kind){const O={chatter:{problem:'chatter',headline:'Chatter detected',sub:'T1 · 6 mm end mill',
+   detail:'The cut is vibrating at a rhythm that is not the tool rhythm. A calmer speed is nearby for this tool.',
+   options:[{id:1,label:'Spindle to 6,200 rpm',steps:['Turn the spindle override until it reads 6,200 rpm.','Keep cutting. I will listen for 20 seconds.'],why:'A calmer speed for this tool.'},
+    {id:2,label:'Cut depth by half',steps:['Raise Z by half the cut depth.','Keep cutting. I will listen for 20 seconds.'],why:'Less depth is the most common fix for chatter.'},
+    {id:3,label:'Feed to 60%',steps:['Turn the feed override to 60%.','Keep cutting. I will listen for 20 seconds.'],why:'Lower feed lowers the cutting force.'}]},
+  overload:{problem:'overload',headline:'Spindle overload',sub:'T1 · load above the rated power',
+   detail:'The spindle is using more power than this machine should. Feed, depth and tool size are the usual causes.',
+   options:[{id:1,label:'Feed to 60%',steps:['Turn the feed override to 60%.','Watch the load come down.'],why:'Lowers cutting force quickly.'},
+    {id:2,label:'Cut depth by half',steps:['Raise Z by half the cut depth.'],why:'Less material per pass.'},
+    {id:3,label:'Pause and check the tool',steps:['Press Pause feed below.','Check the tool for chips or damage.'],why:'A damaged tool raises spindle load.'}]},
+  wear:{problem:'wear',headline:'Tool may be worn',sub:'T1 · using more power than a sharp tool',
+   detail:'This cut is using about 1.4x the power a sharp tool should need, which usually means a worn cutting edge.',
+   options:[{id:1,label:'Swap tool now',steps:['Press Pause feed below.','Swap in a sharp T1.'],why:'A worn edge will not recover.'},
+    {id:2,label:'Swap after this operation',steps:['Finish this operation.','Swap T1 before the next one.'],why:'Safe if the finish still looks good.'},
+    {id:3,label:'Keep cutting and watch',steps:['Keep cutting.','I will keep checking the power.'],why:'Only if the surface still looks good.'}]}};
+ const o=O[kind]||O.chatter;return{id:'design',line:12,...o}}
+function designShow(s){designBase();$('dpanel').classList.remove('show');
+ document.querySelectorAll('#dstates button').forEach(b=>b.classList.toggle('on',b.dataset.s==s));
+ if(s=='setup'){view='setup';setWord('Ready','idle');$('sub').textContent='Set up a job to begin'}
+ else if(s=='ready'){view='setup';loaded=new Set(['T1','T2']);ready=true;setWord('Ready','idle');$('sub').textContent='Ready for Cycle Start'}
+ else if(s=='clean'){view='gcode';running=true;doneClean=true;cur={line:7,pos:[30,10,0],tool:'T1',rpm:8000};pT=0.08;setWord('Running','ok');$('sub').textContent='Cutting cleanly — Ask is open any time';banner('No problems. Tap Ask to ask anything.','ok');startFake(prog.lines.length,()=>designShow('done'))}
+ else if(s=='running'||s=='watch'){view='gcode';running=true;pT=s=='watch'?0.42:0.12;setWord(s=='watch'?'Watch':'Running',s=='watch'?'watch':'ok');$('sub').textContent='Line 12 · T1 · 8,000 rpm'}
+ else if(s=='chatter'||s=='overload'||s=='wear'){issue=designIssue(s);showIssue=true;pT=0.85;setWord(issue.problem=='overload'?'Overload':PROB[issue.problem]||'Alert','bad');$('sub').textContent=issue.headline}
+ else if(s=='steps'||s=='why'){issue=designIssue('chatter');showIssue=true;sel=issue.options[0];lvl=s=='steps'?1:2;setWord('Chatter','bad')}
+ else if(s=='still'){issue=designIssue('chatter');showIssue=true;issue.status='Still chattering after 20 seconds. Try another fix.';issue.statusBad=true;setWord('Chatter','bad')}
+ else if(s=='fixed'){view='fixed';setWord('Fixed','ok');$('sub').textContent='Watching the cut'}
+ else if(s=='done'){view='done';setWord('Done','ok');$('sub').textContent='Program finished';$('prog').firstChild.style.width='100%'}
+ else if(s=='askex'){view='ask';answer={q:'Why is it chattering?',a:'Most likely this speed sits between the calmer speeds for this tool. Moving to 6,200 rpm is the first fix to try.',src:'Demo answer'}}
+ else if(s=='offline'){view='gcode';running=true;connState('● Reconnecting · demo data',true);banner('Connection lost. Reconnecting…','info');setWord('Running','ok')}
+ go(false);if(view=='gcode')drawTP()}
+$('dstates').innerHTML=DSTATES.map(([g,items])=>`<div class="dh">${g}</div>`+items.map(([id,t])=>`<button data-s="${id}" onclick="designShow('${id}')">${t}</button>`).join('')).join('');
 /* ---------- events ---------- */
-let ws;function connect(){ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+location.pathname.replace(/ar\/?$/,'')+'ws');ws.onclose=()=>setTimeout(connect,1500);ws.onmessage=onEvent}
+let ws;function connect(){if(location.protocol!='http:'&&location.protocol!='https:'){connState('● Design preview · demo data',true);return}
+ try{ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+location.pathname.replace(/ar\/?$/,'')+'ws');ws.onopen=()=>{backendLive=true;connState('● Live · demo data',false)};ws.onclose=()=>{backendLive=false;setTimeout(connect,1500)};ws.onmessage=onEvent}catch(e){connState('● Design preview · demo data',true)}}
 function onEvent(m){const e=JSON.parse(m.data);
  switch(e.kind){
  case 'setup':setup=e;refresh('setup');break;
@@ -274,7 +386,7 @@ function onEvent(m){const e=JSON.parse(m.data);
  case 'feedback':break;
  case 'tool_done':{const n=e.issues.length,t=`${e.tool} finished in ${Math.max(1,Math.round(e.seconds/60))} min. `+(n?e.issues.map(i=>`${i.kind}: ${i.outcome.replace(/_/g,' ')}${i.did?' ('+i.did+')':''}`).join('; '):'No problems.');banner(t,n?'info':'ok');say(t);break}
  case 'rpm_limited':banner(`Spindle capped at ${e.max_rpm} rpm (program asks for ${e.programmed_rpm})`,'bad');say('Spindle speed capped at the machine maximum');break;
- case 'answer':answer={q:e.question,a:e.answer,src:(e.kg_rows||[]).length?(e.kg_rows.length+' facts from the knowledge graph'):''};if(view!='ask'||showIssue)tab('ask');else go(false);say(e.answer);break;
+ case 'answer':answer={q:e.question,a:e.answer,src:''};if(view!='ask'||showIssue)tab('ask');else go(false);say(e.answer);break;
  case 'done':running=false;setWord('Done','ok');$('sub').textContent='Program finished';$('prog').firstChild.style.width='100%';say('Program finished');refresh('setup');break}}
 addEventListener('resize',()=>refresh('gcode'));
 drawIcons();gauge();connect();go(false);
