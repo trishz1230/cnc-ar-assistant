@@ -46,7 +46,9 @@ def load():
         if p not in sys.path:
             sys.path.insert(0, p)
     try:
-        import LLM_KG, LLM_manager, claude_llm_synth, stability_margin
+        import importlib
+        import LLM_KG, LLM_manager, claude_llm_synth
+        stability_margin = importlib.import_module("stability_script.stability_margin")
         _MODULES = (dict(root=root, manager=LLM_manager, kg=LLM_KG, synth=claude_llm_synth,
                          stability=stability_margin), None)
     except Exception as e:  # missing deps etc: caller falls back and labels it
