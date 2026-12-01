@@ -49,6 +49,10 @@ check("live service can report mentor status (names only)",
       "engine_status" in (ROOT / "server.py").read_text() and "status_report" in (ROOT / "pipeline" / "mentor.py").read_text())
 check("stability module loads by its mentor package path",
       'import_module("stability_script.stability_margin")' in (ROOT / "pipeline" / "mentor.py").read_text())
+mentor_py = (ROOT / "pipeline" / "mentor.py").read_text()
+check("Aura database name is discovered for the mentor code",
+      "ensure_database" in mentor_py and "CALL db.info()" in mentor_py
+      and mentor_py.index("ensure_database()") < mentor_py.index('kgmod.query_kg'))
 
 failed = [n for n, ok in checks if not ok]
 print(f"\n{len(checks) - len(failed)}/{len(checks)} passed")

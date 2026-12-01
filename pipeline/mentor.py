@@ -67,6 +67,32 @@ def config_status():
                 NEO4J_PASSWORD=bool(os.getenv("NEO4J_PASSWORD")))
 
 
+_DB_CHECKED = False
+
+
+def ensure_database():
+    """Mentor code reads NEO4J_DATABASE (set in their .env); Render doesn't have it.
+    Discover the Aura database's real name once, the same way pipeline/kg_neo4j.py does."""
+    global _DB_CHECKED
+    if os.getenv("NEO4J_DATABASE") or _DB_CHECKED:
+        return
+    _DB_CHECKED = True
+    config_status()  # bridges NEO4J_USERNAME -> NEO4J_USER first
+    try:
+        from neo4j import GraphDatabase
+        uri = os.getenv("NEO4J_URI") or os.getenv("NEO4J_URL")
+        driver = GraphDatabase.driver(uri, auth=(os.getenv("NEO4J_USER", "neo4j"),
+                                                 os.getenv("NEO4J_PASSWORD", "")),
+                                      connection_timeout=20)
+        with driver.session(default_access_mode="READ") as s:
+            name = s.run("CALL db.info() YIELD name RETURN name").single()["name"]
+        driver.close()
+        if name:
+            os.environ["NEO4J_DATABASE"] = name
+    except Exception:
+        pass  # mentor code will report the graph error with its own message
+
+
 def ready():
     mods, err = load()
     st = config_status()
@@ -93,6 +119,7 @@ def ask(question, payload):
 
     kg_rows, stability_text = [], ""
     if "Knowledge Graph LLM" in active:
+        ensure_database()
         # Mentor manager calls query_kg with the raw question as Subquery.
         kg_rows = kgmod.query_kg({"Subquery": question, "Keywords": []}) or []
     if "Stability Analysis" in active:
