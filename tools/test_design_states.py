@@ -12,7 +12,7 @@ from pathlib import Path
 
 HTML = (Path(__file__).resolve().parents[1] / "ui" / "ar.html").read_text()
 
-STATES = ["setup", "ready", "running", "watch", "clean", "chatter", "overload", "wear",
+STATES = ["setup", "ready", "running", "dryrun", "clean", "chatter", "overload", "wear",
           "steps", "why", "still", "fixed", "done", "askex", "offline"]
 
 checks = []
@@ -55,6 +55,15 @@ check("program shows readable lines plus the actual G-code",
 check("program keeps running behind an alert", "bgRun" in HTML and "Program still running" in HTML)
 check("chat can explain the open problem", "askAbout" in HTML and "What is chatter" in HTML)
 check("demo program is the long six-slot version", "SIX SLOTS" in HTML)
+check("AI answers render markdown", "function md(" in HTML and "md(answer.a)" in HTML)
+check("voice control says what it does", "Voice ${speak?'on':'off'}" in HTML and "reads alerts and answers out loud" in HTML)
+check("setup title has no subtitle sentence", "Get the job ready" not in HTML)
+check("tool library mapping exists", "page=='library'" in HTML and "setToolMap" in HTML)
+check("pre-run check replaced by auto dry run", "Pre-run check" not in HTML and "startDryRun" in HTML and "Dry run finished" in HTML)
+check("stability analysis wording", "Stability analysis" in HTML and "Speed guide" not in HTML and "speed guide" not in HTML)
+check("whiteboard layout: help corner, 3 tabs, sensor strip",
+      'id="helpbtn"' in HTML and "CNC Program" in HTML and "AI Assistant" in HTML and 'id="sense"' in HTML)
+check("ask suggestions are categorised", "Fix a problem" in HTML and "Learn in plain words" in HTML and "This job" in HTML)
 visible = HTML.replace("'Tap Tested'", "").replace('"Tap Tested"', "")
 check("novice copy does not cite its sources",
       "knowledge graph" not in visible.lower() and "from your tap test" not in visible.lower()
