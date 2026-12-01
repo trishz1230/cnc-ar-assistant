@@ -114,6 +114,9 @@ def ask(question, payload):
     if mods is None:
         raise RuntimeError(err)
     mgr, kgmod, synth = mods["manager"], mods["kg"], mods["synth"]
+    if not os.getenv("ANTHROPIC_MODEL"):
+        # Mentor default (claude-3-5-sonnet-latest) was retired; their synth file's MODEL is current.
+        os.environ["ANTHROPIC_MODEL"] = getattr(synth, "MODEL", "claude-sonnet-4-6")
     routing = mgr.process_query(question)
     active = {e["Tool"] for e in routing}
 

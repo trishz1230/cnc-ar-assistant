@@ -53,6 +53,8 @@ mentor_py = (ROOT / "pipeline" / "mentor.py").read_text()
 check("Aura database name is discovered for the mentor code",
       "ensure_database" in mentor_py and "CALL db.info()" in mentor_py
       and mentor_py.index("ensure_database()") < mentor_py.index('kgmod.query_kg'))
+check("retired mentor default model falls back to their synth MODEL",
+      "ANTHROPIC_MODEL" in mentor_py and 'getattr(synth, "MODEL"' in mentor_py)
 
 failed = [n for n, ok in checks if not ok]
 print(f"\n{len(checks) - len(failed)}/{len(checks)} passed")
