@@ -71,6 +71,14 @@ def ready():
     return mods is not None and all(st.values()), (err or st)
 
 
+def status_report():
+    """Names-only diagnostic for the live service: can the mentor code load,
+    and are its env vars present? Never returns key values."""
+    mods, err = load()
+    return dict(mentor_root=str(mentor_root()), loaded=mods is not None, load_error=err,
+                config=config_status(), ready=bool(mods is not None and all(config_status().values())))
+
+
 def ask(question, payload):
     """payload: the mentor manager's ROS2-style dict (see LLMs/test_manager.py).
     Returns dict(answer, routing, kg_rows, stability, tools, engine)."""

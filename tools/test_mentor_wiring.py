@@ -45,6 +45,8 @@ render = (ROOT / "render.yaml").read_text()
 check("Render asks for the mentor code's ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY" in render)
 check("no mentor module calls its hardcoding main()",
       "synth.main(" not in (ROOT / "pipeline" / "mentor.py").read_text())
+check("live service can report mentor status (names only)",
+      "engine_status" in (ROOT / "server.py").read_text() and "status_report" in (ROOT / "pipeline" / "mentor.py").read_text())
 
 failed = [n for n, ok in checks if not ok]
 print(f"\n{len(checks) - len(failed)}/{len(checks)} passed")

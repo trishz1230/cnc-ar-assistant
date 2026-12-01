@@ -10,6 +10,7 @@ from pathlib import Path
 
 from aiohttp import web
 
+from pipeline import mentor
 from pipeline.kg_neo4j import KG
 from pipeline.scheduler import Scheduler
 
@@ -84,6 +85,10 @@ async def ar_page(_):
 
 async def healthz(_):
     return web.Response(text="ok")
+
+
+async def engine_status(_):
+    return web.json_response(mentor.status_report())
 
 
 async def console_page(_):
@@ -184,7 +189,8 @@ async def main():
     app = web.Application(middlewares=[gate])
     app.add_routes([web.get("/", index), web.get("/ws", ws_handler), web.get("/start", start), web.get("/speed", speed), web.post("/ask", ask),
                     web.get("/ar", ar_page), web.get("/go", go), web.get("/choose", choose), web.get("/machine", machine),
-                    web.get("/console", console_page), web.get("/simcfg", simcfg), web.get("/healthz", healthz)])
+                    web.get("/console", console_page), web.get("/simcfg", simcfg), web.get("/healthz", healthz),
+                    web.get("/engine_status", engine_status)])
     runner = web.AppRunner(app)
     await runner.setup()
     port = int(sys.argv[sys.argv.index("--port") + 1]) if "--port" in sys.argv else int(os.environ.get("PORT", 8080))
