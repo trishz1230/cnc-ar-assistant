@@ -48,10 +48,13 @@ check("steps have a continue path", "doneFix" in HTML and "Checking the cut" in 
 check("pause feed toggles in preview", "paused" in HTML and "mc('resume')" in HTML)
 check("ask answers in preview without a backend", "demoAnswer" in HTML)
 check("fixed returns to the program and runs to the end",
-      "resumeRun" in HTML and "Fixed — program continuing" in HTML)
+      "resumeRun" in HTML and "picking up where it left off" in HTML)
 check("clean no-fault case exists", "s=='clean'" in HTML and "doneClean" in HTML)
 check("program shows readable lines plus the actual G-code",
       "plainLine" in HTML and "What the program is doing" in HTML)
+check("program keeps running behind an alert", "bgRun" in HTML and "Program still running" in HTML)
+check("chat can explain the open problem", "askAbout" in HTML and "What is chatter" in HTML)
+check("demo program is the long six-slot version", "SIX SLOTS" in HTML)
 visible = HTML.replace("'Tap Tested'", "").replace('"Tap Tested"', "")
 check("novice copy does not cite its sources",
       "knowledge graph" not in visible.lower() and "from your tap test" not in visible.lower()
