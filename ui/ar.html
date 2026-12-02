@@ -93,6 +93,19 @@ details summary{list-style:none}summary::-webkit-details-marker{display:none}
 .bub.a p{margin:0 0 8px}.bub.a p:last-child{margin-bottom:0}.bub.a ul,.bub.a ol{margin:4px 0 8px;padding-left:22px}.bub.a li{margin:3px 0}
 .bub.a h3,.bub.a h4{font-size:16px;margin:10px 0 4px}.bub.a code{font:13px ui-monospace,Menlo,monospace;background:rgba(255,255,255,.14);padding:1px 5px;border-radius:5px}
 .para p{margin:0 0 8px}.para ul,.para ol{margin:4px 0 8px;padding-left:22px}.para li{margin:3px 0}
+/* whiteboard layout: compact top-right cluster, open camera view */
+#side{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;overflow:visible;gap:10px;bottom:auto;max-height:calc(100vh - 24px)}
+#top,#sense,#tabs,#talk,#strip{border-radius:20px}
+#top{background:var(--mat);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);box-shadow:0 10px 34px rgba(0,0,0,.42)}
+#tabs{background:rgba(30,30,32,.82);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);margin:0;padding:4px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#content{background:var(--mat);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);border-radius:22px;box-shadow:0 16px 46px rgba(0,0,0,.45);flex:none;max-height:48vh;padding-top:2px}
+#talk{background:rgba(30,30,32,.82);border-radius:20px;padding:10px}
+.cslabel{font-size:11px;color:var(--l2);text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+.csrow{font-size:13.5px;color:var(--l2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csrow b{color:var(--l1);font-weight:600}
+#sense{margin:0;background:rgba(30,30,32,.86);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#sense #gauge{width:56px;height:34px}
+#strip{margin:0;width:100%}
 /* whiteboard layout: help corner, status strip, voice pill */
 #helpbtn{position:fixed;top:calc(12px + var(--sat));left:calc(12px + var(--sal));z-index:24;width:44px;height:44px;border-radius:22px;background:rgba(30,30,32,.85);color:#fff;font-size:22px;font-weight:700;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 #sense{display:none;margin:0 14px 10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);gap:10px}
@@ -146,14 +159,13 @@ details summary{list-style:none}summary::-webkit-details-marker{display:none}
 
 <aside id="side" class="mat">
  <div id="top">
-  <div class="gwrap"><svg id="gauge" viewBox="0 0 100 58"><path d="M8 52 A42 42 0 0 1 92 52" fill="none" stroke="rgba(120,120,128,.35)" stroke-width="10" stroke-linecap="round"/>
-   <path id="garc" d="M8 52 A42 42 0 0 1 92 52" fill="none" stroke="#30d158" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
-   <line id="gneedle" x1="50" y1="52" x2="50" y2="18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="52" r="5" fill="#fff"/></svg><div class="glabel">Chatter risk</div></div>
-  <div style="flex:1;min-width:0"><div id="word" class="c-idle">Ready</div><div id="sub">Set up a job to begin</div><div id="conn">● Live · demo data</div><div id="prog"><i></i></div></div>
+  <div style="flex:1;min-width:0"><div class="cslabel">Current Status</div><div id="word" class="c-idle">Waiting for job…</div>
+   <div class="csrow" id="csjob"><b>—</b></div><div class="csrow" id="csnow">Set up a job to begin</div><div class="csrow" id="csnext"></div>
+   <div id="sub" style="display:none"></div><div id="conn">● Live · demo data</div><div id="prog"><i></i></div></div>
   <div style="display:flex;gap:8px"><button class="ibtn" id="spk" onclick="toggleSpeak()" aria-label="Voice"></button><button class="ibtn" id="minb" onclick="side.classList.toggle('min');drawIcons()" aria-label="Minimize"></button></div>
  </div>
  <button id="strip" onclick="showIssue=true;go()"></button>
- <div id="sense"><div><span>Chatter</span><b id="s_ch">–</b></div><div><span>Vibration</span><b id="s_vib">–</b><div id="vibbar"><i></i></div></div><div><span>Position Δ</span><b id="s_d">–</b></div></div>
+ <div id="sense"><div><span>Chatter</span><svg id="gauge" viewBox="0 0 100 58"><path d="M8 52 A42 42 0 0 1 92 52" fill="none" stroke="rgba(120,120,128,.35)" stroke-width="10" stroke-linecap="round"/><path id="garc" d="M8 52 A42 42 0 0 1 92 52" fill="none" stroke="#30d158" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/><line id="gneedle" x1="50" y1="52" x2="50" y2="18" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="52" r="5" fill="#fff"/></svg><b id="s_ch">–</b></div><div><span>Vibration</span><b id="s_vib">–</b><div id="vibbar"><i></i></div></div><div><span>Position Δ</span><b id="s_d">–</b></div></div>
  <nav id="tabs"><button id="t_setup" onclick="tab('setup')">Setup</button><button id="t_gcode" onclick="tab('gcode')">CNC Program</button><button id="t_ask" onclick="tab('ask')">AI Assistant</button></nav>
  <main id="content"></main>
  <div id="talk"><button id="mic" onclick="listen()"><span class="dot"></span><span id="micl">Talk to assistant</span></button></div>
@@ -193,8 +205,12 @@ function md(t){let h=esc(String(t??'')),out=[],list=null;
   else if(num){if(list!='ol'){close();list='ol';out.push('<ol>')}out.push(`<li>${inline(num[1])}</li>`)}
   else if(bul){if(list!='ul'){close();list='ul';out.push('<ul>')}out.push(`<li>${inline(bul[1])}</li>`)}
   else if(!l)close();else{close();out.push(`<p>${inline(l)}</p>`)}}close();return out.join('')}
+function updateStatus(){const j=$('csjob');if(!j)return;
+ j.innerHTML=prog?`<b>${esc(JOBS[prog.name]?JOBS[prog.name][0]:prog.name)}</b>${cur.tool?' · '+esc(cur.tool):''}${cur.rpm?' · '+Number(cur.rpm).toLocaleString()+' rpm':''}`:'<b>Waiting for job…</b>';
+ $('csnow').textContent=prog&&cur.line?('Now: '+plainLine(prog.lines[cur.line-1]||'')):'Set up a job to begin';
+ $('csnext').textContent=prog&&cur.line&&prog.lines[cur.line]?('Next: '+plainLine(prog.lines[cur.line])):''}
 function updateSense(){const ch=$('s_ch');if(!ch)return;const vib=Math.round(pT*100);
- ch.textContent=(running||issue)?vib+'%':'–';$('s_vib').textContent=(running||issue)?(pT>0.5?'High':pT>0.3?'Rising':'Low'):'–';
+ ch.textContent=(running||issue||dry)?vib+'%':'–';$('s_vib').textContent=(running||issue||dry)?(pT>0.5?'High':pT>0.3?'Rising':'Low'):'–';
  $('vibbar').firstChild.style.width=Math.max(4,vib)+'%';$('vibbar').firstChild.style.background=pT>0.5?'var(--red)':pT>0.3?'var(--orange)':'var(--green)';
  const d=cur.pos||[0,0,0];$('s_d').textContent=`Δ${d[0]} Δ${d[1]} Δ${d[2]}`}
 function drawIcons(){$('mic').querySelector('.dot').innerHTML=ic('mic',20,2.2);$('spk').innerHTML=ic(speak?'spk':'mute',18,2.2)+`<span>Voice ${speak?'on':'off'}</span>`;$('spk').title='Voice: reads alerts and answers out loud. Tap to turn '+(speak?'off':'on')+'.';$('minb').innerHTML=ic(side.classList.contains('min')?'max':'min',18,2.4);
@@ -222,7 +238,7 @@ const back=(label,fn)=>`<button class="navback" onclick="${fn}">${ic('backc',22,
 function tab(v){view=v;page=null;showIssue=false;go()}
 function go(anim=true){const C=$('content'),v=showIssue&&issue?'issue':view;
  ['setup','gcode','ask'].forEach(k=>$('t_'+k).classList.toggle('on',v==k));
- $('sense').classList.toggle('show',!!(running||issue));updateSense();
+ $('sense').classList.toggle('show',!!(running||issue||dry));updateSense();updateStatus();
  const st=$('strip');st.classList.toggle('show',!!issue&&v!='issue');if(issue)st.innerHTML=`${ic('warn',20,2.4)}<span>${esc(issue.headline)}</span>View fixes${ic('chev',18,2.6)}`;
  C.innerHTML=v=='issue'?vIssue():v=='gcode'?vProg():v=='ask'?vAsk():v=='cap'?vHelp():v=='done'?vDone():v=='fixed'?vFixed():vSetup();
  if(anim){C.classList.remove('anim');void C.offsetWidth;C.classList.add('anim')}if(v=='gcode')drawTP()}

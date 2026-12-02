@@ -37,7 +37,7 @@ for kind in ("chatter", "overload", "wear"):
 
 check("fixed view asks 'Did that work?'", "Did that work?" in HTML and "vFixed" in HTML)
 check("done view summarises the job", "Job finished" in HTML and "vDone" in HTML)
-check("gauge is labelled", "Chatter risk" in HTML)
+check("gauge is labelled", "Chatter" in HTML and "Current Status" in HTML)
 check("connection pill exists", 'id="conn"' in HTML and "connState" in HTML)
 check("alert pins Pause feed", 'class="big hold"' in HTML)
 check("ignore needs a second tap", "confirmIgnore" in HTML and "ignoreTap" in HTML)
