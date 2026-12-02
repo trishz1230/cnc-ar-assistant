@@ -94,14 +94,14 @@ details summary{list-style:none}summary::-webkit-details-marker{display:none}
 .bub.a h3,.bub.a h4{font-size:16px;margin:10px 0 4px}.bub.a code{font:13px ui-monospace,Menlo,monospace;background:rgba(255,255,255,.14);padding:1px 5px;border-radius:5px}
 .para p{margin:0 0 8px}.para ul,.para ol{margin:4px 0 8px;padding-left:22px}.para li{margin:3px 0}
 /* whiteboard layout: compact top-right cluster, open camera view */
-#side{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;overflow:visible;gap:16px;bottom:auto;max-height:calc(100vh - 24px);width:472px}
+#side{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;overflow:visible;gap:16px;bottom:calc(12px + var(--sab));max-height:none;width:472px}
 #top,#sense,#tabs,#talk,#strip{border-radius:20px}
 #top{background:rgba(24,28,36,.94);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);box-shadow:0 14px 40px rgba(0,0,0,.5);border:1.5px solid rgba(255,255,255,.34);padding:20px 20px 18px}
 #top #word{font-size:31px}
 #tabs{background:rgba(12,12,14,.95);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);margin:0;padding:5px;box-shadow:0 12px 34px rgba(0,0,0,.45);border:1.5px solid rgba(255,255,255,.28);gap:5px}
 #tabs button{height:44px;font-size:15.5px}
 #tabs button.on{background:#f5f5f7;color:#111;box-shadow:none}
-#content{background:var(--mat);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);border-radius:22px;box-shadow:0 16px 46px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);flex:none;max-height:48vh;padding-top:2px}
+#content{background:var(--mat);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);border-radius:22px;box-shadow:0 16px 46px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);flex:1 1 auto;min-height:0;max-height:none;padding-top:2px}
 #talk{background:rgba(12,12,14,.94);border-radius:20px;padding:10px;border:1.5px solid rgba(255,255,255,.24)}
 .cslabel{font-size:12px;color:#9ccbff;text-transform:uppercase;letter-spacing:.8px;font-weight:700;margin-bottom:5px}
 .csrow{font-size:14.5px;color:var(--l2);margin-top:6px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -244,12 +244,13 @@ function cell(o){const tag=o.on?'button':'div',lead=o.icon?`<span class="sq" sty
  return `<${tag} class="cell ${o.icon?'ic':''} ${o.cls||''}" ${o.on?`onclick="${o.on}"`:''}>${lead}<span class="ct"><span class="t">${o.t}</span>${o.s?`<span class="s">${o.s}</span>`:''}</span>${o.r||''}${o.chev?`<span class="chev">${ic('chev',18,2.4)}</span>`:''}</${tag}>`}
 const title=(t,s,cls)=>`<div class="lt ${cls||''}">${t}</div>${s?`<div class="ls">${s}</div>`:''}`;
 const back=(label,fn)=>`<button class="navback" onclick="${fn}">${ic('backc',22,2.6)}${label}</button>`;
-function tab(v){view=v;page=null;showIssue=false;go()}
-function go(anim=true){const C=$('content'),v=showIssue&&issue?'issue':view;
+function tab(v){view=v;page=null;showIssue=false;$('content').scrollTop=0;go()}
+function go(anim=true){const C=$('content'),keepScroll=C.scrollTop,v=showIssue&&issue?'issue':view;
  ['setup','gcode','ask'].forEach(k=>$('t_'+k).classList.toggle('on',v==k));
  $('sense').classList.toggle('show',!!(running||issue||dry));updateSense();updateStatus();
  const st=$('strip');st.classList.toggle('show',!!issue&&v!='issue');if(issue)st.innerHTML=`${ic('warn',20,2.4)}<span>${esc(issue.headline)}</span>View fixes${ic('chev',18,2.6)}`;
  C.innerHTML=v=='issue'?vIssue():v=='gcode'?vProg():v=='ask'?vAsk():v=='cap'?vHelp():v=='done'?vDone():v=='fixed'?vFixed():vSetup();
+ C.scrollTop=keepScroll;
  if(anim){C.classList.remove('anim');void C.offsetWidth;C.classList.add('anim')}if(v=='gcode')drawTP()}
 function refresh(...v){const cv=showIssue&&issue?'issue':view;if(!v.length||v.includes(cv))go(false)}
 /* ---------- setup: one checklist ---------- */
