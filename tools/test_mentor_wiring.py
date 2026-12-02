@@ -55,6 +55,9 @@ check("Aura database name is discovered for the mentor code",
       and mentor_py.index("ensure_database()") < mentor_py.index('kgmod.query_kg'))
 check("retired mentor default model falls back to their synth MODEL",
       "ANTHROPIC_MODEL" in mentor_py and 'getattr(synth, "MODEL"' in mentor_py)
+check("Ask works with no job running", "def ask_general" in mentor_py)
+check("UI never tells the user to pick a program before asking",
+      "Choose a program in Setup first" not in (ROOT / "ui" / "ar.html").read_text())
 
 failed = [n for n, ok in checks if not ok]
 print(f"\n{len(checks) - len(failed)}/{len(checks)} passed")

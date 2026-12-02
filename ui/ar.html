@@ -381,7 +381,9 @@ function demoAnswer(t){const l=t.toLowerCase();
  return{txt:'Here is the short version: follow the fix steps on screen, make one change at a time, then tap Done so I can check the cut.',fix:0}}
 async function ask(t){t=t||($('q')&&$('q').value.trim());if(!t)return;answer={q:t,a:null};if(view!='ask'||showIssue)tab('ask');else go(false);
  if(!backendLive){const d=demoAnswer(t);setTimeout(()=>{answer={q:t,a:d.txt,src:'Demo answer'};refresh('ask');say(d.txt)},600);return}
- try{const r=await fetch('ask?brief=1',{method:'POST',body:t}).then(r=>r.json());if(!r.ok){answer.a=r.error=='start a run first'?'Choose a program in Setup first, then ask again.':r.error;refresh('ask')}}catch(e){answer.a='Connection problem. Try again.';refresh('ask')}}
+ try{const r=await fetch('ask?brief=1',{method:'POST',body:t}).then(r=>r.json());
+  if(r.answer){answer={q:t,a:r.answer,src:''};refresh('ask');say(r.answer)}
+  else if(!r.ok){answer.a=r.error||'The assistant could not answer right now. Try again.';refresh('ask')}}catch(e){answer.a='Connection problem. Try again.';refresh('ask')}}
 let rec=null;
 function listen(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){banner('Voice input needs Safari or Chrome with dictation on','info');tab('ask');return}
  if(rec){rec.stop();return}rec=new R();rec.lang='en-US';rec.interimResults=false;$('mic').classList.add('live');$('micl').textContent='Listening…';if(window.speechSynthesis)speechSynthesis.cancel();

@@ -107,6 +107,20 @@ def status_report():
                 config=config_status(), ready=bool(mods is not None and all(config_status().values())))
 
 
+def ask_general(question):
+    """Ask with no job running: actual Claude synthesis + graph query, generic context.
+    Questions before a program is loaded (or while it loads) go here."""
+    payload = {"question": question,
+               "GCode Parser": {},
+               "IO Sender": {"machine_state": "Waiting for job", "active_alarms": [],
+                             "current_tool": "Unknown",
+                             "live_metrics": {"current_rpm": 0, "feed_rate": 0, "spindle_load": 0}},
+               "Chatter Detection": {"status": "No active run", "dominant_frequency_hz": None,
+                                     "severity": "Low"},
+               "Stability Analysis": {"current_adoc": 0, "lobe_speeds": [], "lobe_adocs": []}}
+    return ask(question, payload)
+
+
 def ask(question, payload):
     """payload: the mentor manager's ROS2-style dict (see LLMs/test_manager.py).
     Returns dict(answer, routing, kg_rows, stability, tools, engine)."""

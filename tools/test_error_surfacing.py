@@ -21,7 +21,9 @@ check("pre-run failure emits a named error event", 'stage="pre-run check"' in sc
 kg = (ROOT / "pipeline" / "kg_neo4j.py").read_text()
 check("Neo4j driver has bounded timeouts", "connection_timeout=20" in kg and "max_transaction_retry_time=30" in kg)
 server = (ROOT / "server.py").read_text()
-check("Ask while setting up is a 409, not a 500", "still setting up" in server and "status=409" in server)
+ask_handler = server.split("async def ask")[1].split("def _sched")[0]
+check("Ask before a job answers via the standalone mentor engine",
+      "mentor.ask_general" in ask_handler and "start a run first" not in ask_handler)
 check("Ask failures return the error text", "ask failed:" in server and "status=503" in server)
 ar = (ROOT / "ui" / "ar.html").read_text()
 check("AR page shows the error", "case 'error'" in ar and "lastError" in ar)
