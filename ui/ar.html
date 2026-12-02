@@ -120,7 +120,9 @@ details summary{list-style:none}summary::-webkit-details-marker{display:none}
 #sense div{flex:1;min-width:0}#sense b{display:block;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #sense span{font-size:11px;color:var(--l2);text-transform:uppercase;letter-spacing:.4px}
 #vibbar{height:5px;border-radius:3px;background:rgba(255,255,255,.15);margin-top:5px;overflow:hidden}#vibbar i{display:block;height:100%;background:var(--green);width:10%}
-#spk{width:auto;padding:0 10px;gap:5px;font-size:12px;font-weight:600}
+#spk{width:auto;min-width:118px;height:46px;padding:0 16px;gap:8px;font-size:14.5px;font-weight:700;border-radius:23px;background:rgba(10,132,255,.92);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#spk:active{background:rgba(10,132,255,.75)}
+#minb{width:46px;height:46px;border-radius:23px;flex:none}
 /* gauge label + connection */
 .gwrap{text-align:center}.glabel{font-size:11px;color:var(--l2);margin-top:1px;white-space:nowrap}
 #conn{font-size:12px;font-weight:600;color:var(--green);margin-top:4px}#conn.bad{color:var(--orange)}
@@ -220,7 +222,7 @@ function updateSense(){const ch=$('s_ch');if(!ch)return;const vib=Math.round(pT*
  ch.textContent=(running||issue||dry)?vib+'%':'–';$('s_vib').textContent=(running||issue||dry)?(pT>0.5?'High':pT>0.3?'Rising':'Low'):'–';
  $('vibbar').firstChild.style.width=Math.max(4,vib)+'%';$('vibbar').firstChild.style.background=pT>0.5?'var(--red)':pT>0.3?'var(--orange)':'var(--green)';
  const d=cur.pos||[0,0,0];$('s_d').textContent=`Δ${d[0]} Δ${d[1]} Δ${d[2]}`}
-function drawIcons(){$('mic').querySelector('.dot').innerHTML=ic('mic',20,2.2);$('spk').innerHTML=ic(speak?'spk':'mute',18,2.2)+`<span>Voice ${speak?'on':'off'}</span>`;$('spk').title='Voice: reads alerts and answers out loud. Tap to turn '+(speak?'off':'on')+'.';$('minb').innerHTML=ic(side.classList.contains('min')?'max':'min',18,2.4);
+function drawIcons(){$('mic').querySelector('.dot').innerHTML=ic('mic',20,2.2);$('spk').innerHTML=ic(speak?'spk':'mute',20,2.2)+`<span>Voice ${speak?'on':'off'}</span>`;$('spk').style.background=speak?'rgba(10,132,255,.92)':'rgba(120,120,128,.55)';$('spk').title='Voice: reads alerts and answers out loud. Tap to turn '+(speak?'off':'on')+'.';$('minb').innerHTML=ic(side.classList.contains('min')?'max':'min',18,2.4);
  $('f1').innerHTML=ic('shield',34,1.8);$('f2').innerHTML=ic('wave',34,1.8);$('f3').innerHTML=ic('mic',34,1.8)}
 function toggleSpeak(){speak=!speak;if(!speak&&window.speechSynthesis)speechSynthesis.cancel();drawIcons()}
 function say(t){if(!speak||!window.speechSynthesis||!t)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).slice(0,400));u.rate=1.02;speechSynthesis.speak(u)}
