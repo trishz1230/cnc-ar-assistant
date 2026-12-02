@@ -60,6 +60,8 @@ check("voice control says what it does", "Voice ${speak?'on':'off'}" in HTML and
 check("setup title has no subtitle sentence", "Get the job ready" not in HTML)
 check("tool library mapping exists", "page=='library'" in HTML and "setToolMap" in HTML)
 check("pre-run check replaced by auto dry run", "Pre-run check" not in HTML and "startDryRun" in HTML and "Dry run finished" in HTML)
+check("dry run pauses at the problem and leaves results up",
+      "dryPaused" in HTML and "Continue dry run" in HTML and "results stay here" in HTML and "650" in HTML)
 check("stability analysis wording", "Stability analysis" in HTML and "Speed guide" not in HTML and "speed guide" not in HTML)
 check("whiteboard layout: help corner, 3 tabs, sensor strip",
       'id="helpbtn"' in HTML and "CNC Program" in HTML and "AI Assistant" in HTML and 'id="sense"' in HTML)
