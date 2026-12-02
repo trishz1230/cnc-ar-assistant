@@ -107,7 +107,7 @@ def status_report():
                 config=config_status(), ready=bool(mods is not None and all(config_status().values())))
 
 
-def ask_general(question):
+def ask_general(question, ui_context=""):
     """Ask with no job running: actual Claude synthesis + graph query, generic context.
     Questions before a program is loaded (or while it loads) go here."""
     payload = {"question": question,
@@ -118,10 +118,10 @@ def ask_general(question):
                "Chatter Detection": {"status": "No active run", "dominant_frequency_hz": None,
                                      "severity": "Low"},
                "Stability Analysis": {"current_adoc": 0, "lobe_speeds": [], "lobe_adocs": []}}
-    return ask(question, payload)
+    return ask(question, payload, extra_context=ui_context)
 
 
-def ask(question, payload):
+def ask(question, payload, extra_context=""):
     """payload: the mentor manager's ROS2-style dict (see LLMs/test_manager.py).
     Returns dict(answer, routing, kg_rows, stability, tools, engine)."""
     mods, err = load()
@@ -149,7 +149,8 @@ def ask(question, payload):
         raw = None
 
     context = "\n\n".join(x for x in (mgr.filter_machine_context(payload, active),
-                                      mgr.format_kg_results(kg_rows), stability_text) if x)
+                                      mgr.format_kg_results(kg_rows), stability_text,
+                                      ("=== CURRENT INTERFACE STATE ===\n" + extra_context) if extra_context else "") if x)
     from anthropic import Anthropic
     client = Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
     prompt = (f"Original Issue: {question}\n\nBased on the provided machine context, stability analysis, "

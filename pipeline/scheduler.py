@@ -303,7 +303,7 @@ class Scheduler:
             }
             try:
                 q = text + ("\n\n(Answer in at most 3 short sentences; it is shown and read aloud on an AR headset.)" if brief else "")
-                res = mentor.ask(q, payload)
+                res = mentor.ask(q, payload, extra_context=getattr(self, "ui_context", ""))
                 return self.emit("answer", channel="websocket:ar", question=text,
                                  keywords=dict(source="mentor LLM_manager.process_query", routing=res["routing"]),
                                  kg_steps=[], kg_rows=res["kg_rows"], llm_prompt=res["prompt"],
@@ -318,6 +318,8 @@ class Scheduler:
         ctx = self.llm.context(gcode=self.ml.gcode, iosender_info=json.dumps(self.status, default=str),
                                chatter_detection=json.dumps(cur["detector"], default=str) if cur else None,
                                stability_analysis=json.dumps(rec, default=str) if rec else None)
+        if getattr(self, "ui_context", ""):
+            ctx += "\n\n=== CURRENT INTERFACE STATE ===\n" + self.ui_context
         offline = (f"Graph results: {kg['rows'] or 'nothing found in the graph for ' + str(kw['Keywords'])}."
                    + (f" Current cut: {rec}" if rec else ""))
         q = text + ("\n\n(Answer in at most 3 short sentences; it is shown and read aloud on an AR headset.)" if brief else "")

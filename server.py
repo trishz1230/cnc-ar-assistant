@@ -135,7 +135,14 @@ async def speed(req):
 
 
 async def ask(req):
-    text = (await req.text()).strip()
+    raw = (await req.text()).strip()
+    text, ui_context = raw, ""
+    if raw.startswith("{"):
+        try:
+            body = json.loads(raw)
+            text, ui_context = str(body.get("text", "")).strip(), str(body.get("ui", ""))
+        except Exception:
+            pass
     brief = req.query.get("brief") == "1"
     if not text:
         return web.json_response({"ok": False, "error": "ask a question first"}, status=400)
@@ -148,12 +155,14 @@ async def ask(req):
             return web.json_response({"ok": False, "error": f"AI assistant is not available right now: {why}"}, status=503)
         q = text + ("\n\n(Answer in at most 3 short sentences; it is shown and read aloud on an AR headset.)" if brief else "")
         try:
-            result = await asyncio.get_running_loop().run_in_executor(None, mentor.ask_general, q)
+            result = await asyncio.get_running_loop().run_in_executor(
+                None, lambda: mentor.ask_general(q, ui_context=ui_context))
         except Exception as e:
             return web.json_response({"ok": False, "error": f"ask failed: {type(e).__name__}: {str(e)[:240]}"}, status=503)
         return web.json_response({"ok": True, "answer": result["answer"], "engine": result["engine"],
                                   "kg_rows": len(result.get("kg_rows") or [])})
     busy = state["running"] and s.in_execute and not (s.mill.hold if getattr(s, "mill", None) else False)
+    s.ui_context = ui_context
     try:
         if busy:
             s.questions.append((0.0, text, brief))  # picked up at the next machine event

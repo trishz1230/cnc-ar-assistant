@@ -35,8 +35,8 @@ check("config status reports mentor env names (no values)",
       and all(isinstance(v, bool) for v in st.values()))
 
 sched = (ROOT / "pipeline" / "scheduler.py").read_text()
-check("Ask path calls mentor.ask before any fallback", "mentor.ask(q, payload)" in sched
-      and sched.index("mentor.ask(q, payload)") < sched.index("kw = self.llm.keywords(text)"))
+check("Ask path calls mentor.ask before any fallback", "mentor.ask(q, payload" in sched
+      and sched.index("mentor.ask(q, payload") < sched.index("kw = self.llm.keywords(text)"))
 llm = (ROOT / "pipeline" / "llm.py").read_text()
 check("alert/pre-run synthesis uses mentor ask_claude", "ask_claude" in llm and "ANTHROPIC_API_KEY" in llm)
 check("keywords use mentor process_query", "process_query" in llm)
@@ -58,6 +58,10 @@ check("retired mentor default model falls back to their synth MODEL",
 check("Ask works with no job running", "def ask_general" in mentor_py)
 check("UI never tells the user to pick a program before asking",
       "Choose a program in Setup first" not in (ROOT / "ui" / "ar.html").read_text())
+ar = (ROOT / "ui" / "ar.html").read_text()
+check("every Ask carries the current interface state",
+      "function uiContext" in ar and "CURRENT INTERFACE STATE" in mentor_py
+      and "ui:uiContext()" in ar and "ui_context" in (ROOT / "server.py").read_text())
 
 failed = [n for n, ok in checks if not ok]
 print(f"\n{len(checks) - len(failed)}/{len(checks)} passed")

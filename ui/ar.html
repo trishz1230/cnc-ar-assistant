@@ -371,6 +371,7 @@ function vHelp(){return title('Help','What this assistant does, and learning in 
   sec('Voice commands',['“Option one”','“Back”','“Pause”','“Ignore”','Or ask any question'].map(t=>cell({t})).join(''))+
   `<div class="secf" style="margin-top:18px">Connected to the demo machine (simulator).</div>`}
 function demoAnswer(t){const l=t.toLowerCase();
+ if(l.includes('dry run')||l.includes('dry-run'))return{txt:dryRunning?`Your dry run is ${dryPaused?'paused at the problem spot':'running now'} on ${pick.program?JOBS[pick.program][0]:'this program'}. ${dryFoundShown?'It found the third slot may chatter.':'So far no problem spot has been flagged.'} Right now it is at: ${prog&&cur.line?plainLine(prog.lines[cur.line-1]||''):''}. A dry run cuts nothing — it previews where problems may happen.`:dryDone?`Your dry run on ${pick.program?JOBS[pick.program][0]:'this program'} is finished. It found one problem spot: the third slot may chatter. Tap Show the problem spot on the Program page to jump to it.`:'No dry run yet. Load a program and it starts by itself.',fix:0};
  if(l.includes('what is chatter')||l.includes('simple words')||l.includes('learn'))return{txt:'Chatter is the tool bouncing instead of cutting smoothly. It leaves ripple marks, makes a squealing sound, and wears the tool fast. It usually happens when the speed, depth, or how far the tool sticks out sets it vibrating. The fix is to change one thing — speed first — and listen again.',fix:1};
  if(l.includes('why')||l.includes('happening')||l.includes('watch for'))return{txt:'This speed is making the tool vibrate in time with the cut, so each pass makes the next one worse. Watch for a rising squeal, ripple marks on the surface, and the chatter dial climbing. Try spindle to 6,200 rpm first, keep cutting, and I will listen for 20 seconds.',fix:1};
  if(l.includes('overload'))return{txt:'Spindle overload means the motor is working harder than it should for this cut — usually too much feed or depth, or a damaged tool. Watch the load and listen for the motor straining. Taking the feed to 60% is the quickest relief.',fix:1};
@@ -380,9 +381,15 @@ function demoAnswer(t){const l=t.toLowerCase();
  if(l.includes('before')||l.includes('check'))return{txt:'Before you start: check each tool is ticked in Setup, read any warnings in the pre-run check, then press Cycle Start.',fix:0};
  if(l.includes('else')||l.includes('another')||l.includes('other'))return{txt:'Yes. You can cut the depth by half, or take the feed to 60%. Pick one from the fixes and tap Done when you have made the change.',fix:2};
  return{txt:'Here is the short version: follow the fix steps on screen, make one change at a time, then tap Done so I can check the cut.',fix:0}}
+function uiContext(){const dryTxt=dryRunning?(dryPaused?'paused at the dry-run problem spot':'running (no cutting, previewing the program)'):dryDone?'finished':'not run yet';
+ const prob=issue?`${PROB[issue.problem]||issue.problem}: ${issue.headline||''}; chosen fix: ${issue.chosen?issue.chosen.label:'none'}; status: ${issue.status||'open'}`:'none';
+ return [`Screen: ${showIssue?'problem screen':view}`,`Status shown: ${$('word').textContent}`,`Machine: ${pick.machine}`,`Program: ${pick.program?JOBS[pick.program][0]+' ('+pick.program+')':'none selected'}`,
+ `Tools ticked as loaded: ${[...loaded].join(', ')||'none'}`,`Tool library mapping: ${tools().map(x=>x+'->'+(toolMap[x]||x)).join(', ')||'none'}`,
+ `Dry run: ${dryTxt}${dryFoundShown?'; dry run found: third slot may chatter':''}`,`Current operation: ${prog&&cur.line?plainLine(prog.lines[cur.line-1]||''):''}`,`Next operation: ${prog&&cur.line?plainLine(prog.lines[cur.line]||''):''}`,
+ `Progress: ${prog&&cur.line?Math.round(100*cur.line/prog.lines.length):0}%`,`Running: ${running}; paused: ${paused}`,`Chatter risk shown: ${Math.round(pT*100)}%`,`Current problem: ${prob}`].join('\n')}
 async function ask(t){t=t||($('q')&&$('q').value.trim());if(!t)return;answer={q:t,a:null};if(view!='ask'||showIssue)tab('ask');else go(false);
  if(!backendLive){const d=demoAnswer(t);setTimeout(()=>{answer={q:t,a:d.txt,src:'Demo answer'};refresh('ask');say(d.txt)},600);return}
- try{const r=await fetch('ask?brief=1',{method:'POST',body:t}).then(r=>r.json());
+ try{const r=await fetch('ask?brief=1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,ui:uiContext()})}).then(r=>r.json());
   if(r.answer){answer={q:t,a:r.answer,src:''};refresh('ask');say(r.answer)}
   else if(!r.ok){answer.a=r.error||'The assistant could not answer right now. Try again.';refresh('ask')}}catch(e){answer.a='Connection problem. Try again.';refresh('ask')}}
 let rec=null;
