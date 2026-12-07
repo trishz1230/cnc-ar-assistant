@@ -61,7 +61,8 @@ check("setup title has no subtitle sentence", "Get the job ready" not in HTML)
 check("tool library mapping exists", "page=='library'" in HTML and "setToolMap" in HTML)
 check("pre-run check replaced by auto dry run", "Pre-run check" not in HTML and "startDryRun" in HTML and "Dry run finished" in HTML)
 check("dry run pauses at the problem and leaves results up",
-      "dryPaused" in HTML and "Continue dry run" in HTML and "results stay here" in HTML and "650" in HTML)
+      "dryPaused" in HTML and "Continue dry run" in HTML and "results stay here" in HTML and "950" in HTML
+      and "margin:2px auto 0" in HTML)
 check("scroll position survives dry-run refreshes", "keepScroll" in HTML and "C.scrollTop=keepScroll" in HTML)
 check("tools are listed without a tick-off step", "toggleTool" not in HTML and "Tick each tool" not in HTML)
 check("stability analysis wording", "Stability analysis" in HTML and "Speed guide" not in HTML and "speed guide" not in HTML)

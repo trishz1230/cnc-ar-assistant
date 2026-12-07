@@ -111,7 +111,7 @@ details summary{list-style:none}summary::-webkit-details-marker{display:none}
 #sense>div span{font-size:11px;font-weight:700}
 #sense>div:nth-child(1) span{color:#ff9d97}#sense>div:nth-child(2) span{color:#7dd3e0}#sense>div:nth-child(3) span{color:#f5f5f7}
 #sense b{font-size:16px;margin-top:3px}
-#sense #gauge{width:56px;height:34px}
+#sense #gauge{width:56px;height:34px;margin:2px auto 0}
 #strip{margin:0;width:100%}
 /* whiteboard layout: help corner, status strip, voice pill */
 #helpbtn{position:fixed;top:calc(12px + var(--sat));left:calc(12px + var(--sal));z-index:24;width:44px;height:44px;border-radius:22px;background:rgba(30,30,32,.85);color:#fff;font-size:22px;font-weight:700;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.45)}
@@ -290,7 +290,7 @@ function resumeRun(){view='gcode';issue=null;showIssue=false;paused=false;feedba
 function dryTimer(){clearInterval(fakeTimer);fakeTimer=setInterval(()=>{if(dryPaused)return;cur.line++;pT=(cur.line>=18&&cur.line<=27)?0.68:0.1;
   $('sub').textContent=`Dry run · ${plainLine(prog.lines[cur.line-1]||'')}`;if(prog)$('prog').firstChild.style.width=Math.min(100,100*cur.line/prog.lines.length)+'%';
   if(cur.line==20&&!dryFoundShown){dryFoundShown=true;dryPaused=true;setWord('Problem spot','bad');banner('Dry run found a problem spot. Take a look, then tap Continue.','bad');refresh('gcode');return}
-  if(cur.line>=prog.lines.length){clearInterval(fakeTimer);dry=false;dryRunning=false;dryDone=true;setWord('Dry run done','ok');$('sub').textContent='Dry run finished';banner('Dry run finished — results stay here until you go back to Setup.','ok');go(false)}else refresh('gcode')},650)}
+  if(cur.line>=prog.lines.length){clearInterval(fakeTimer);dry=false;dryRunning=false;dryDone=true;setWord('Dry run done','ok');$('sub').textContent='Dry run finished';banner('Dry run finished — results stay here until you go back to Setup.','ok');go(false)}else refresh('gcode')},950)}
 function resumeDry(){dryPaused=false;setWord('Dry run','watch');go(false);drawTP();dryTimer()}
 function backToSetup(){view='setup';setWord('Ready','idle');$('sub').textContent='Dry run finished';go(false)}
 function showProblemSpot(){cur.line=20;dryFoundShown=true;go(false);drawTP()}
