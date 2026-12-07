@@ -267,19 +267,18 @@ function vSetup(){const M=MACH.find(m=>m[0]==pick.machine);
    cell({icon:'doc',color:'var(--tint)',t:'Program',r:`<span class="val">${pick.program?JOBS[pick.program][0]:'Choose'}</span>`,chev:1,on:"page='job';go()"}));
  if(!pick.program)return h+`<div class="secf" style="margin-top:12px">Choose a program to see its tools and dry run.</div>`;
  h+=sec('Tools',!setup||!prog?cell({lead:'<span class="spin"></span>',t:'Loading tools…'}):T.map(t=>{const mid=toolMap[t]||t,d=setup.tool_list.find(x=>x.Tool==mid)||{},ok=d['Tap Tested'];
-   return cell({cls:'tool',lead:`<span class="box ${loaded.has(t)?'on':''}">${loaded.has(t)?ic('check',15,3):''}</span>`,t:`${esc(t)} · ${esc(d.Description||'Not in tool list')}`,s:`Library tool ${esc(mid)} · ⌀ ${d.Diameter??'?'} in · ${d['Stickout (in)']??'?'} in stickout`,
-    r:ok?`<span class="pill g">Stability analysis</span>`:`<span class="pill o">No stability analysis</span>`,on:`toggleTool('${t}')`})}).join(''),
-   setup&&prog?'Tick each tool once it’s in the tool changer.'+(T.some(t=>{const mid=toolMap[t]||t;return !(setup.tool_list.find(x=>x.Tool==mid)||{})['Tap Tested']})?' Some tools have no stability analysis yet, so I’ll watch them closely.':''):'');
+   return cell({cls:'tool',t:`${esc(t)} · ${esc(d.Description||'Not in tool list')}`,s:`Library tool ${esc(mid)} · ⌀ ${d.Diameter??'?'} in · ${d['Stickout (in)']??'?'} in stickout`,
+    r:ok?`<span class="pill g">Stability analysis</span>`:`<span class="pill o">No stability analysis</span>`})}).join(''),
+   setup&&prog?'These are the tools this program uses.'+(T.some(t=>{const mid=toolMap[t]||t;return !(setup.tool_list.find(x=>x.Tool==mid)||{})['Tap Tested']})?' Some tools have no stability analysis yet, so I’ll watch them closely.':''):'');
  h+=sec('Tool library',cell({icon:'tool',color:'var(--orange)',t:'Match program tools to library tools',s:T.map(t=>`${t} → ${toolMap[t]||t}`).join(' · ')||'No program yet',chev:1,on:"page='library';go()"}));
  h+=sec('Dry run',lastError?cell({icon:'warn',color:'var(--red)',t:'Stopped: '+esc(lastError.stage),s:esc(lastError.error)}):
    dryRunning?cell({lead:'<span class="spin"></span>',t:'Dry run in progress…',s:'No cutting — playing the program to find problem spots'}):
    dryDone?cell({icon:'check',color:'var(--green)',t:'Dry run finished',s:'Results are on the Program page'})+cell({cls:'blue',t:'Run the dry run again',on:'startDryRun()'}):
    cell({icon:'eye',color:'var(--teal)',t:'Not run yet',s:'Runs automatically when you load a program'}));
- const why=running?'':!allIn?'Check off each tool to continue.':!dryDone?'Waiting for the dry run.':'';
- return h+`<button class="big go" ${allIn&&dryDone&&!running?'':'disabled'} onclick="cycleStart()">${running?'Running':'Cycle Start'}</button>`+(why?`<div class="secf" style="text-align:center">${why}</div>`:'')}
+ const why=running?'':!dryDone?'Waiting for the dry run.':'';
+ return h+`<button class="big go" ${dryDone&&!running?'':'disabled'} onclick="cycleStart()">${running?'Running':'Cycle Start'}</button>`+(why?`<div class="secf" style="text-align:center">${why}</div>`:'')}
 function setToolMap(t,lib){toolMap[t]=lib;go(false)}
 function pickMachine(m){if(m!=pick.machine){pick.machine=m;pick.program=null;prog=setup=pre=null;ready=false}page=null;go()}
-function toggleTool(t){loaded.has(t)?loaded.delete(t):loaded.add(t);go(false)}
 function startFake(stopLine,onStop){clearInterval(fakeTimer);fakeTimer=setInterval(()=>{if(paused)return;cur.line++;pT=doneClean?0.08:0.12;
   $('sub').textContent=`${plainLine(prog.lines[cur.line-1]||'')} · ${cur.tool||'T1'}`;if(prog)$('prog').firstChild.style.width=Math.min(100,100*cur.line/prog.lines.length)+'%';
   if(cur.line>=stopLine){clearInterval(fakeTimer);onStop()}else refresh('gcode')},900)}
@@ -464,7 +463,7 @@ function onEvent(m){const e=JSON.parse(m.data);
  case 'setup':setup=e;refresh('setup');break;
  case 'program':prog=e;$('sub').textContent=(JOBS[e.name]?JOBS[e.name][0]:e.name)+' · loaded';refresh('setup','gcode');break;
  case 'preflight':pre={issues:e.issues,review:e.review,unstable:e.cuts.filter(c=>c.status=='Unstable').length};refresh('setup');break;
- case 'ready':ready=true;refresh('setup');$('sub').textContent='Ready for Cycle Start';say('Ready. Check off your tools, then press cycle start.');if(!dryDone&&!dryRunning)startDryRun();break;
+ case 'ready':ready=true;refresh('setup');$('sub').textContent='Ready for Cycle Start';say('Ready. The dry run will start by itself.');if(!dryDone&&!dryRunning)startDryRun();break;
  case 'status':Object.assign(cur,{line:e.line,pos:e.pos,tool:e.tool,rpm:e.rpm});
   $('sub').textContent=e.state=='Hold'?'Feed hold':`Line ${e.line} · ${e.tool||'–'} · ${Number(e.rpm).toLocaleString()} rpm`;if(prog)$('prog').firstChild.style.width=(100*e.line/prog.lines.length).toFixed(1)+'%';
   if(!issue)setWord(e.state=='Hold'?'Paused':'Running',e.state=='Hold'?'watch':'ok');refresh('gcode');break;
