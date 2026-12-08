@@ -65,6 +65,8 @@ check("dry run pauses at the problem and leaves results up",
       and "margin:2px auto 0" in HTML)
 check("scroll position survives dry-run refreshes", "keepScroll" in HTML and "C.scrollTop=keepScroll" in HTML)
 check("tools are listed without a tick-off step", "toggleTool" not in HTML and "Tick each tool" not in HTML)
+check("dry run finding shows the exact problem lines",
+      "problemContext" in HTML and "problem here" in HTML and "cur.line=22" in HTML)
 check("stability analysis wording", "Stability analysis" in HTML and "Speed guide" not in HTML and "speed guide" not in HTML)
 check("whiteboard layout: help corner, 3 tabs, sensor strip",
       'id="helpbtn"' in HTML and "CNC Program" in HTML and "AI Assistant" in HTML and 'id="sense"' in HTML)

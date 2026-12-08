@@ -289,11 +289,13 @@ function resumeRun(){view='gcode';issue=null;showIssue=false;paused=false;feedba
  setWord('Running','ok');banner('Fixed — picking up where it left off','ok');go(false);drawTP();if(!backendLive)startFake(prog.lines.length,()=>designShow('done'))}
 function dryTimer(){clearInterval(fakeTimer);fakeTimer=setInterval(()=>{if(dryPaused)return;cur.line++;pT=(cur.line>=18&&cur.line<=27)?0.68:0.1;
   $('sub').textContent=`Dry run · ${plainLine(prog.lines[cur.line-1]||'')}`;if(prog)$('prog').firstChild.style.width=Math.min(100,100*cur.line/prog.lines.length)+'%';
-  if(cur.line==20&&!dryFoundShown){dryFoundShown=true;dryPaused=true;setWord('Problem spot','bad');banner('Dry run found a problem spot. Take a look, then tap Continue.','bad');refresh('gcode');return}
+  if(cur.line==22&&!dryFoundShown){dryFoundShown=true;dryPaused=true;setWord('Problem spot','bad');banner('Dry run found a problem spot. Take a look, then tap Continue.','bad');refresh('gcode');return}
   if(cur.line>=prog.lines.length){clearInterval(fakeTimer);dry=false;dryRunning=false;dryDone=true;setWord('Dry run done','ok');$('sub').textContent='Dry run finished';banner('Dry run finished — results stay here until you go back to Setup.','ok');go(false)}else refresh('gcode')},950)}
 function resumeDry(){dryPaused=false;setWord('Dry run','watch');go(false);drawTP();dryTimer()}
 function backToSetup(){view='setup';setWord('Ready','idle');$('sub').textContent='Dry run finished';go(false)}
-function showProblemSpot(){cur.line=20;dryFoundShown=true;go(false);drawTP()}
+function showProblemSpot(){cur.line=22;dryFoundShown=true;go(false);drawTP()}
+function problemContext(){if(!prog)return'';const a=Math.max(0,22-4);
+ return `<div class="code">${prog.lines.slice(a,a+7).map((l,k)=>`<div class="${a+k==21?'cur':''}"><span class="pl">${esc(plainLine(l))}${a+k==21?' · problem here':''}</span><span class="gc">${a+k+1}  ${esc(l)}</span></div>`).join('')}</div>`}
 function startDryRun(){if(!prog||dryRunning)return;dry=true;dryRunning=true;dryDone=false;dryPaused=false;dryFoundShown=false;view='gcode';showIssue=false;cur={line:1,pos:[10,10,0],tool:'T1',rpm:8000};
  setWord('Dry run','watch');$('sub').textContent='Dry run — no cutting';banner('Dry run: playing the program without cutting','info');go(false);drawTP();dryTimer()}
 function cycleStart(){fetch('go');running=true;setWord('Running','ok');say('Cycle start');tab('gcode');
@@ -351,11 +353,11 @@ function plainLine(l){const s=String(l||'').trim();if(!s)return '—';
 function vProg(){if(!prog)return title('Program')+sec('',cell({t:'No program loaded',s:'Choose one in Setup'}));
  const n=prog.lines.length,i=Math.max(0,cur.line-1),a=Math.max(0,Math.min(i-4,n-10)),here=prog.lines[i]||'';
  return title(esc(JOBS[prog.name]?JOBS[prog.name][0]:prog.name))+
-  (dryPaused?sec(dryFoundShown?'Found in the dry run':'Dry run paused',cell({icon:'warn',color:'var(--red)',t:dryFoundShown?'This cut may chatter':'Paused where you left it',s:dryFoundShown?'Third slot, deeper cut at this speed. In the real run I will watch here.':'Take your time looking at the program.'})+`<button class="big" onclick="resumeDry()">Continue dry run</button>`):'')+
-  (dryDone&&!dry?sec('Dry run finished',cell({icon:'warn',color:'var(--orange)',t:'1 problem spot: third slot may chatter',s:'Everything else looked fine'})+cell({cls:'blue',t:'Show the problem spot',chev:1,on:'showProblemSpot()'})+`<button class="big go" onclick="backToSetup()">Back to Setup — ready to run</button>`):'')+
+  (dryPaused?sec(dryFoundShown?'Found in the dry run':'Dry run paused',cell({icon:'warn',color:'var(--red)',t:dryFoundShown?'This cut may chatter':'Paused where you left it',s:dryFoundShown?'Third slot. The exact lines are below — the problem line is highlighted.':'Take your time looking at the program.'})+(dryFoundShown?problemContext():'')+`<button class="big" onclick="resumeDry()">Continue dry run</button>`):'')+
+  (dryDone&&!dry?sec('Dry run finished',cell({icon:'warn',color:'var(--orange)',t:'1 problem spot: third slot may chatter',s:'The exact lines are below — the problem line is highlighted'})+problemContext()+cell({cls:'blue',t:'Show the problem spot in the full program',chev:1,on:'showProblemSpot()'})+`<button class="big go" onclick="backToSetup()">Back to Setup — ready to run</button>`):'')+
   (dry&&!dryPaused?sec('',cell({cls:'blue',t:'Pause dry run',on:'dryPaused=true;go(false)'})):'')+
   (dry||dryPaused?'':sec('Now',cell({t:plainLine(here),s:here})+cell({t:'Next: '+plainLine(prog.lines[i+1]||''),s:prog.lines[i+1]||'End of program'})))+
-  sec('Toolpath','<canvas id="tp"></canvas>')+sec('What the program is doing',`<div class="code">${prog.lines.slice(a,a+10).map((l,k)=>`<div class="${a+k==i&&cur.line?'cur':''}"><span class="pl">${esc(plainLine(l))}${(dry||dryDone)&&a+k>=17&&a+k<=26?' · may chatter here':''}</span><span class="gc">${esc(l)}</span></div>`).join('')}</div>`)}
+  sec('Toolpath','<canvas id="tp"></canvas>')+sec('What the program is doing',`<div class="code">${prog.lines.slice(a,a+10).map((l,k)=>`<div class="${a+k==i&&cur.line?'cur':''}"><span class="pl">${esc(plainLine(l))}${(dry||dryDone)&&a+k>=21&&a+k<=23?' · may chatter here':''}</span><span class="gc">${esc(l)}</span></div>`).join('')}</div>`)}
 function askAbout(){view='ask';showIssue=false;go(false);ask(issue&&issue.problem=='chatter'?'Why is it chattering and what should I watch for?':'What is happening and what should I watch for?')}
 function vAsk(){const cats=[['Fix a problem',['How do I fix chatter?','What else can I try?','The sound is getting worse — what now?']],
   ['Learn in plain words',['What is chatter, in simple words?','What is spindle overload?','How do I spot a worn tool?']],
